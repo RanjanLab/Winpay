@@ -134,16 +134,44 @@
             border-radius: 12px;
             box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
             width: 100%;
+            max-width: 480px;
             padding: 22px 24px;
             display: none;
+        }
+        .summary-header-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .back-icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            color: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+            flex-shrink: 0;
+        }
+        .back-icon-btn:hover {
+            background-color: #e2e8f0;
+            border-color: #cbd5e1;
+        }
+        .back-icon-btn:active {
+            transform: scale(0.96);
         }
         .summary-heading {
             font-size: 18px;
             font-weight: 700;
             color: #0f172a;
-            margin-bottom: 14px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #e2e8f0;
+            margin: 0;
         }
         .summary-list {
             display: flex;
@@ -272,6 +300,33 @@
             .print-only-row {
                 display: block !important;
             }
+            .summary-list {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 10px !important;
+                margin-bottom: 14px !important;
+            }
+            .print-order-borrower {
+                order: 1 !important;
+            }
+            .print-order-emi {
+                order: 2 !important;
+            }
+            .print-order-date {
+                order: 3 !important;
+            }
+            .print-order-tenure {
+                order: 4 !important;
+            }
+            .print-order-principal {
+                order: 5 !important;
+            }
+            .print-order-interest {
+                order: 6 !important;
+            }
+            .print-order-payment {
+                order: 7 !important;
+            }
             .container {
                 width: 100%;
                 max-width: 100%;
@@ -281,6 +336,7 @@
                 display: block !important;
                 visibility: visible !important;
                 width: 100%;
+                max-width: 100%;
                 background-color: #ffffff;
                 color: #000000;
                 box-shadow: none;
@@ -302,17 +358,15 @@
                 margin-top: 28px;
                 margin-bottom: 20px;
             }
-            .summary-heading {
-                color: #000000;
-                font-size: 18pt;
-                font-weight: 800;
+            .summary-header-bar {
                 margin-bottom: 14px;
                 padding-bottom: 8px;
                 border-bottom: 2px solid #000000;
             }
-            .summary-list {
-                gap: 10px;
-                margin-bottom: 14px;
+            .summary-heading {
+                color: #000000;
+                font-size: 18pt;
+                font-weight: 800;
             }
             .summary-row {
                 color: #000000;
@@ -393,7 +447,7 @@
 
 <div class="container">
     <!-- Input Form Card -->
-    <div class="card no-print">
+    <div class="card no-print" id="calculatorCard">
         <div class="card-header">
             <h2>लोन किस्त कैलकुलेटर</h2>
             <p>भुगतान अनुसूची और सारांश तैयार करें</p>
@@ -432,16 +486,24 @@
 
     <!-- Summary Section (ऊपर) -->
     <div class="statement-card" id="resultBox">
-        <div class="summary-heading">सारांश</div>
+        <div class="summary-header-bar">
+            <button type="button" class="back-icon-btn no-print" onclick="backToCalculator()" title="कैलकुलेटर पर वापस जाएं" aria-label="कैलकुलेटर पर वापस जाएं">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                </svg>
+            </button>
+            <div class="summary-heading">सारांश</div>
+        </div>
         <div class="summary-list">
             <div class="summary-row screen-only-row">किस्त :- <strong id="emiValue">₹0</strong></div>
-            <div class="summary-row print-only-row">किस्त :- <strong id="printOnlyEMI">Rs. 0</strong></div>
-            <div class="summary-row">उधारकर्ता का नाम :- <strong id="borrowerNameShow">-</strong></div>
-            <div class="summary-row">लोन की तारीख :- <strong id="loanDateShow">-</strong></div>
-            <div class="summary-row">अवधि :- <strong id="tenureShow">-</strong></div>
-            <div class="summary-row">मूलधन राशि :- <strong id="principalShow">₹0</strong></div>
-            <div class="summary-row">कुल ब्याज :- <strong id="totalInterest">₹0</strong></div>
-            <div class="summary-row">कुल देय राशि :- <strong id="totalPayment">₹0</strong></div>
+            <div class="summary-row print-only-row print-order-emi">किस्त :- <strong id="printOnlyEMI">Rs. 0</strong></div>
+            <div class="summary-row print-order-borrower">उधारकर्ता का नाम :- <strong id="borrowerNameShow">-</strong></div>
+            <div class="summary-row print-order-date">लोन की तारीख :- <strong id="loanDateShow">-</strong></div>
+            <div class="summary-row print-order-tenure">अवधि :- <strong id="tenureShow">-</strong></div>
+            <div class="summary-row print-order-principal">मूलधन राशि :- <strong id="principalShow">₹0</strong></div>
+            <div class="summary-row print-order-interest">कुल ब्याज :- <strong id="totalInterest">₹0</strong></div>
+            <div class="summary-row print-order-payment">कुल देय राशि :- <strong id="totalPayment">₹0</strong></div>
         </div>
 
         <button class="btn btn-print no-print" onclick="handlePrint()">प्रिंट / पीडीएफ सेव करें</button>
@@ -486,6 +548,7 @@
     document.getElementById('loanDate').valueAsDate = new Date();
 
     let lastCalculatedEMI = 0;
+    let isSummaryOpen = false;
 
     function showModal(msg) {
         document.getElementById('alertMessage').innerText = msg;
@@ -495,6 +558,32 @@
     function closeModal() {
         document.getElementById('alertModal').style.display = 'none';
     }
+
+    function showCalculatorUI() {
+        isSummaryOpen = false;
+        document.getElementById('resultBox').style.display = 'none';
+        document.getElementById('tableContainer').style.display = 'none';
+        document.getElementById('calculatorCard').style.display = 'block';
+    }
+
+    function backToCalculator() {
+        if (isSummaryOpen && window.history.state && window.history.state.view === 'summary') {
+            window.history.back();
+        } else {
+            showCalculatorUI();
+        }
+    }
+
+    // Handle Mobile Hardware / Gesture Back Button
+    window.addEventListener('popstate', function () {
+        if (document.getElementById('alertModal').style.display === 'flex') {
+            closeModal();
+            return;
+        }
+        if (isSummaryOpen) {
+            showCalculatorUI();
+        }
+    });
 
     // Format date to DD-MM-YYYY
     function formatDate(dateObj) {
@@ -591,9 +680,19 @@
         document.getElementById('principalShow').textContent = formatINR(P);
         document.getElementById('totalInterest').textContent = formatINR(totalInterest);
         document.getElementById('totalPayment').textContent = formatINR(totalAmount);
-        document.getElementById('resultBox').style.display = "block";
 
-        // Generate Schedule Table
+        // Push history state for mobile back button support
+        if (!isSummaryOpen) {
+            window.history.pushState({ view: 'summary' }, '', '#summary');
+            isSummaryOpen = true;
+        }
+
+        // Hide Calculator and show only Summary + Print button on screen
+        document.getElementById('calculatorCard').style.display = "none";
+        document.getElementById('resultBox').style.display = "block";
+        document.getElementById('tableContainer').style.display = "none";
+
+        // Generate Schedule Table (visible on print/PDF)
         let tbody = document.getElementById('scheduleBody');
         tbody.innerHTML = "";
 
@@ -633,13 +732,12 @@
             tbody.innerHTML += row;
         }
 
-        document.getElementById('tableContainer').style.display = "block";
         syncPrintEMI();
         return true;
     }
 
     function handlePrint() {
-        let ok = calculateEMI(false);
+        let ok = calculateEMI(true);
         if (!ok) return;
         syncPrintEMI();
         window.print();
