@@ -98,6 +98,10 @@
             appearance: none;
             touch-action: manipulation;
         }
+        input::placeholder {
+            font-size: 13.5px;
+            color: #94a3b8;
+        }
         input:focus {
             outline: none;
             border-color: #2563eb;
@@ -565,29 +569,29 @@
             <form id="emiForm" autocomplete="on" onsubmit="event.preventDefault(); calculateEMI();">
                 <div class="input-group">
                     <label for="borrowerName">उधारकर्ता का नाम</label>
-                    <input type="text" id="borrowerName" name="borrowerName" autocomplete="name" enterkeyhint="next" placeholder="उदा. राहुल शर्मा" required>
+                    <input type="text" id="borrowerName" name="borrowerName" autocomplete="name" enterkeyhint="next" placeholder="लोन लेने वाले व्यक्ति का पूरा नाम लिखें" required>
                 </div>
 
                 <div class="input-group">
                     <label for="amount">लोन राशि (मूलधन ₹)</label>
-                    <input type="text" inputmode="decimal" id="amount" name="loanAmount" autocomplete="on" enterkeyhint="next" placeholder="उदा. 100000" required>
+                    <input type="text" inputmode="decimal" id="amount" name="loanAmount" autocomplete="on" enterkeyhint="next" placeholder="कुल लोन की राशि रुपये में दर्ज करें" required>
                 </div>
 
                 <div class="input-row">
                     <div class="input-group">
                         <label for="interest">ब्याज दर (% वार्षिक)</label>
-                        <input type="text" inputmode="decimal" id="interest" name="interestRate" autocomplete="on" enterkeyhint="next" placeholder="उदा. 10" required>
+                        <input type="text" inputmode="decimal" id="interest" name="interestRate" autocomplete="on" enterkeyhint="next" placeholder="सालाना ब्याज प्रतिशत दर्ज करें" required>
                     </div>
 
                     <div class="input-group">
                         <label for="tenure">अवधि (महीने)</label>
-                        <input type="text" inputmode="numeric" id="tenure" name="tenureMonths" autocomplete="on" enterkeyhint="done" placeholder="उदा. 12" required>
+                        <input type="text" inputmode="numeric" id="tenure" name="tenureMonths" autocomplete="on" enterkeyhint="done" placeholder="कुल किस्तों की संख्या (महीने)" required>
                     </div>
                 </div>
 
                 <div class="input-group">
                     <label for="loanDate">लोन की तारीख</label>
-                    <input type="date" id="loanDate" name="loanDate" required>
+                    <input type="date" id="loanDate" name="loanDate" title="जिस दिन लोन दिया या लिया गया है वह तारीख चुनें" required>
                 </div>
 
                 <button type="submit" class="btn btn-primary">किस्त अनुसूची बनाएं</button>
