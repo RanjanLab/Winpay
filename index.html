@@ -1,886 +1,610 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Medicine Tracker PWA</title>
-  
-  <!-- Dynamic Manifest will be injected here -->
-  <link rel="manifest" id="manifest-link">
-  <meta name="theme-color" content="#2563eb">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="MedApp">
-  
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background-color: #f3f4f6; padding-bottom: 120px; }
-    
-    /* Header */
-    header { 
-      background: #2563eb; 
-      color: white; 
-      padding: 16px; 
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky; 
-      top: 0; 
-      z-index: 10; 
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
-    }
-    header h2 { font-size: 18px; font-weight: 700; }
-    
-    .header-actions { display: flex; gap: 8px; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>लोन किस्त और भुगतान अनुसूची</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans Devanagari", sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 14px;
+            line-height: 1.5;
+        }
+        .container {
+            width: 100%;
+            max-width: 960px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            width: 100%;
+            max-width: 480px;
+            overflow: hidden;
+        }
+        .card-header {
+            background: #ffffff;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            text-align: center;
+        }
+        .card-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.01em;
+        }
+        .card-header p {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .card-body {
+            padding: 20px 24px 24px;
+        }
+        .input-group {
+            margin-bottom: 16px;
+        }
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+        input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #0f172a;
+            background-color: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .btn {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn:active {
+            transform: scale(0.99);
+        }
+        .btn-primary {
+            background-color: #1e40af;
+            color: #ffffff;
+            margin-top: 6px;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-print {
+            background-color: #0f766e;
+            color: #ffffff;
+            margin-top: 16px;
+        }
+        .btn-print:hover {
+            background-color: #115e59;
+        }
 
-    .header-btn {
-      background: rgba(255, 255, 255, 0.2);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .header-btn:hover { background: rgba(255, 255, 255, 0.3); }
+        /* Simple Summary Box */
+        .statement-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            width: 100%;
+            padding: 22px 24px;
+            display: none;
+        }
+        .summary-heading {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .summary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .summary-row {
+            font-size: 15px;
+            color: #0f172a;
+        }
+        .summary-row strong {
+            font-weight: 700;
+        }
 
-    /* Main Layout */
-    main { max-width: 500px; margin: 0 auto; padding: 16px; }
-    
-    /* Card Styles */
-    .med-card { 
-      border-radius: 12px; 
-      margin-bottom: 14px; 
-      display: flex; 
-      flex-direction: column;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06); 
-      transition: all 0.3s ease; 
-      border-left: 6px solid; 
-      overflow: hidden;
-      background: white;
-    }
-    .card-red { background-color: #ffffff; border-color: #ef4444; }
-    .card-green { background-color: #f0fdf4; border-color: #22c55e; }
-    
-    /* Card Body Section */
-    .card-body {
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      justify-content: space-between;
-    }
+        /* Schedule Table */
+        .table-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            width: 100%;
+            padding: 24px;
+            margin-top: 16px;
+            display: none;
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .table-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+        th, td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+        th:last-child, td:last-child {
+            border-right: none;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        th {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: 0.02em;
+        }
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+        .sign-col {
+            min-width: 130px;
+            height: 36px;
+        }
 
-    /* Left Section: Serial Number + Name/Remark */
-    .card-info {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex: 1;
-    }
+        /* Custom Alert Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+        .modal-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 22px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        .modal-box p {
+            font-size: 15px;
+            color: #334155;
+            margin-bottom: 18px;
+        }
 
-    /* Row Left: Serial Number */
-    .serial-box { 
-      font-size: 20px; 
-      font-weight: 800; 
-      color: #374151; 
-      min-width: 32px; 
-      text-align: center;
-    }
+        /* Bold, Spacious & Non-Clipping Print / PDF Styling */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+            body {
+                background-color: #ffffff;
+                color: #000000;
+                padding: 0;
+                margin: 0;
+                font-size: 13pt;
+                line-height: 1.45;
+                display: block;
+            }
+            .no-print, .modal-overlay {
+                display: none !important;
+            }
+            .container {
+                width: 100%;
+                max-width: 100%;
+                display: block;
+            }
+            .statement-card {
+                display: block !important;
+                visibility: visible !important;
+                width: 100%;
+                background-color: #ffffff;
+                color: #000000;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                padding: 0;
+                margin-bottom: 14px;
+            }
+            .table-card {
+                display: block !important;
+                visibility: visible !important;
+                width: 100%;
+                background-color: #ffffff;
+                color: #000000;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                padding: 0;
+                margin-top: 28px;
+                margin-bottom: 20px;
+            }
+            .summary-heading {
+                color: #000000;
+                font-size: 18pt;
+                font-weight: 800;
+                margin-bottom: 14px;
+                padding-bottom: 8px;
+                border-bottom: 2px solid #000000;
+            }
+            .summary-list {
+                gap: 10px;
+                margin-bottom: 14px;
+            }
+            .summary-row {
+                color: #000000;
+                font-size: 14.5pt;
+                font-weight: 700;
+                padding: 3px 0;
+            }
+            .summary-row strong {
+                display: inline !important;
+                visibility: visible !important;
+                font-size: 15pt;
+                font-weight: 800;
+                color: #000000;
+            }
+            .table-header {
+                margin-bottom: 12px;
+            }
+            .table-header h3 {
+                color: #000000;
+                font-size: 16.5pt;
+                font-weight: 800;
+            }
+            .table-wrapper {
+                width: 100%;
+                overflow: visible;
+                border: 2px solid #000000;
+                border-radius: 0;
+            }
+            table {
+                width: 100%;
+                table-layout: fixed;
+                border-collapse: collapse;
+                word-wrap: break-word;
+            }
+            th, td {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                border: 1.2px solid #000000;
+                padding: 10px 5px;
+                font-size: 11.5pt;
+                font-weight: 700;
+                line-height: 1.3;
+            }
+            th {
+                font-size: 11.5pt;
+                font-weight: 800;
+                padding: 11px 4px;
+                border-bottom: 2px solid #000000;
+            }
+            td strong {
+                font-size: 12pt;
+                font-weight: 800;
+                color: #000000 !important;
+            }
+            /* Column widths so Remark/Sign never clips on A4 */
+            th:nth-child(1), td:nth-child(1) { width: 9%; }
+            th:nth-child(2), td:nth-child(2) { width: 15%; }
+            th:nth-child(3), td:nth-child(3) { width: 13%; }
+            th:nth-child(4), td:nth-child(4) { width: 13%; }
+            th:nth-child(5), td:nth-child(5) { width: 14%; }
+            th:nth-child(6), td:nth-child(6) { width: 14%; }
+            th:nth-child(7), td:nth-child(7) { width: 22%; }
 
-    /* Row Center: Medicine Name & Remark */
-    .details-box { flex: 1; }
-    .med-title { font-size: 17px; font-weight: 700; color: #1f2937; margin-bottom: 2px; }
-    .med-remark { font-size: 13.5px; color: #6b7280; line-height: 1.3; }
-
-    /* Timer Badge on the Right Side */
-    .timer-badge {
-      font-size: 12px;
-      font-weight: 700;
-      color: #15803d;
-      background: #dcfce7;
-      border: 1px solid #86efac;
-      padding: 5px 10px;
-      border-radius: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      margin-left: 10px;
-    }
-
-    /* Bottom Professional Action Bar */
-    .card-actions-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid rgba(0,0,0,0.06);
-      background: rgba(0,0,0,0.015);
-      padding: 8px 12px;
-    }
-
-    .action-group { display: flex; gap: 8px; }
-
-    .btn-action-text {
-      background: #f3f4f6;
-      border: 1px solid #e5e7eb;
-      color: #4b5563;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.2s;
-    }
-    .btn-action-text.edit:hover { background: #e0e7ff; color: #2563eb; border-color: #c7d2fe; }
-    .btn-action-text.delete:hover { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
-
-    /* Bottom Toggle Status Button */
-    .btn-status-toggle {
-      border: none;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      border-radius: 6px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s;
-    }
-    .btn-status-toggle.status-red { background: #fee2e2; color: #dc2626; }
-    .btn-status-toggle.status-red:hover { background: #fecaca; }
-    .btn-status-toggle.status-green { background: #dcfce7; color: #16a34a; }
-    .btn-status-toggle.status-green:hover { background: #bbf7d0; }
-
-    /* Floating Action Button (+) */
-    .fab { 
-      position: fixed; 
-      bottom: 24px; 
-      right: 24px; 
-      background: #2563eb; 
-      color: white; 
-      border: none; 
-      width: 56px; 
-      height: 56px; 
-      border-radius: 50%; 
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3); 
-      cursor: pointer; 
-      display: flex; 
-      align-items: center; 
-      justify-content: center; 
-      z-index: 20; 
-      transition: transform 0.2s; 
-    }
-    .fab:hover { transform: scale(1.05); background: #1d4ed8; }
-    
-    /* Bottom Install App Banner */
-    .install-banner {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #ffffff;
-      box-shadow: 0 -4px 16px rgba(0,0,0,0.12);
-      border-top: 1px solid #e5e7eb;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 40;
-      animation: slideUp 0.3s ease-out forwards;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-    .install-info { display: flex; align-items: center; gap: 12px; }
-    .install-icon { width: 40px; height: 40px; background: #2563eb; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: white; }
-    .install-text h4 { font-size: 15px; color: #1f2937; font-weight: 700; }
-    .install-text p { font-size: 12px; color: #6b7280; }
-    .install-btns { display: flex; gap: 8px; align-items: center; }
-    .btn-install { background: #2563eb; color: white; border: none; padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; }
-    .btn-install:hover { background: #1d4ed8; }
-    .btn-close-banner { background: transparent; border: none; font-size: 20px; color: #9ca3af; cursor: pointer; padding: 4px; line-height: 1; }
-
-    /* Pop-up Modal Backdrop */
-    .backdrop { 
-      position: fixed; 
-      inset: 0; 
-      background: rgba(0,0,0,0.5); 
-      z-index: 50; 
-      display: none; 
-      align-items: center; 
-      justify-content: center; 
-      padding: 16px; 
-      opacity: 0; 
-      transition: opacity 0.2s ease-in-out; 
-    }
-    .backdrop.active { display: flex; opacity: 1; }
-
-    /* Install Guide Popup Modal */
-    .guide-popup {
-      background: white;
-      width: 100%;
-      max-width: 360px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      padding: 20px;
-      text-align: left;
-    }
-    .guide-popup h3 { font-size: 17px; color: #1f2937; margin-bottom: 12px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
-    .guide-popup ol { margin-left: 18px; color: #4b5563; font-size: 14px; line-height: 1.7; }
-    .guide-popup button { width: 100%; background: #2563eb; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: 600; margin-top: 16px; cursor: pointer; }
-    
-    /* Center Pop-up Window */
-    .popup { 
-      background: white; 
-      width: 100%; 
-      max-width: 400px; 
-      border-radius: 12px; 
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
-      padding: 20px; 
-      transform: scale(0.9); 
-      transition: transform 0.2s ease-in-out; 
-    }
-    .backdrop.active .popup { transform: scale(1); }
-    
-    .popup-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 12px; margin-bottom: 16px; }
-    .popup-header h3 { font-size: 18px; color: #1f2937; }
-    .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280; line-height: 1; }
-    
-    /* Form Inputs */
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 6px; }
-    .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; }
-    .form-group input:focus, .form-group textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.2); }
-    
-    .submit-btn { width: 100%; background: #2563eb; color: white; border: none; padding: 12px; font-size: 16px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: 6px; }
-    .submit-btn:hover { background: #1d4ed8; }
-    
-    /* Delete/Reset specific button */
-    .reset-btn-danger { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
-    .reset-btn-danger:hover { background: #fecaca; }
-
-    .empty-state { text-align: center; color: #6b7280; padding: 32px 0; font-size: 15px; }
-
-    /* Custom Confirm Alert Modal Styling */
-    .alert-popup {
-      background: white;
-      width: 100%;
-      max-width: 350px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      padding: 20px;
-      text-align: center;
-      transform: scale(0.9);
-      transition: transform 0.2s ease-in-out;
-    }
-    .backdrop.active .alert-popup { transform: scale(1); }
-    .alert-title { font-size: 18px; font-weight: 700; color: #1f2937; margin-bottom: 10px; }
-    .alert-message { font-size: 14px; color: #4b5563; margin-bottom: 20px; line-height: 1.4; }
-    .alert-buttons { display: flex; gap: 10px; justify-content: center; }
-    .alert-btn { flex: 1; padding: 10px; border-radius: 6px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .alert-btn-cancel { background: #e5e7eb; color: #374151; }
-    .alert-btn-cancel:hover { background: #d1d5db; }
-    .alert-btn-confirm { background: #2563eb; color: white; }
-    .alert-btn-confirm:hover { background: #1d4ed8; }
-  </style>
+            .sign-col {
+                min-width: 0;
+                height: 34px;
+            }
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
 </head>
 <body>
 
-  <header>
-    <h2>Medicine Dashboard</h2>
-    <div class="header-actions">
-      <!-- Settings Button replacing Reset button -->
-      <button id="settings-btn" class="header-btn">
-        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-        Settings
-      </button>
-    </div>
-  </header>
-
-  <main>
-    <div id="medicine-list"></div>
-  </main>
-
-  <!-- Bottom Right + Button -->
-  <button id="open-btn" class="fab" title="Add Medicine">
-    <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-  </button>
-
-  <!-- Settings Pop-up Modal -->
-  <div id="settings-backdrop" class="backdrop">
-    <div class="popup">
-      <div class="popup-header">
-        <h3>Settings</h3>
-        <button id="close-settings-btn" class="close-btn" title="Close">&times;</button>
-      </div>
-
-      <div class="form-group">
-        <label>Timer Duration (Minutes)</label>
-        <input type="number" id="timer-duration-input" min="1" max="1440" placeholder="E.g., 20">
-        <button id="save-timer-btn" class="submit-btn" style="margin-top: 10px;">Save Timer</button>
-      </div>
-
-      <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 24px 0;">
-
-      <div class="form-group">
-        <label>Reset Dashboard</label>
-        <button id="reset-status-btn" class="submit-btn reset-btn-danger">Reset All Status</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bottom App Install Banner -->
-  <div id="install-banner" class="install-banner" style="display: none;">
-    <div class="install-info">
-      <div class="install-icon">💊</div>
-      <div class="install-text">
-        <h4>Install Medicine Tracker</h4>
-        <p>Quick access & works offline</p>
-      </div>
-    </div>
-    <div class="install-btns">
-      <button id="install-app-btn" class="btn-install">Install App</button>
-      <button id="close-install-banner" class="btn-close-banner">&times;</button>
-    </div>
-  </div>
-
-  <!-- Manual Install Guide Modal -->
-  <div id="guide-backdrop" class="backdrop">
-    <div class="guide-popup">
-      <h3>Install App on Phone</h3>
-      <ol>
-        <li>Click browser options (<strong>⋮</strong> menu or <strong>Share icon</strong>).</li>
-        <li>Tap on <strong>"Add to Home Screen"</strong> or <strong>"Install App"</strong>.</li>
-        <li>Confirm to create App icon.</li>
-      </ol>
-      <button id="close-guide-btn">Got It</button>
-    </div>
-  </div>
-
-  <!-- Center Pop-up Window Modal (Input Form) -->
-  <div id="popup-backdrop" class="backdrop">
-    <div class="popup">
-      <div class="popup-header">
-        <h3 id="popup-title">Add New Medicine</h3>
-        <button id="close-btn" class="close-btn" title="Close">&times;</button>
-      </div>
-
-      <form id="medicine-form">
-        <input type="hidden" id="edit-id">
-        <div class="form-group">
-          <label>Serial Number</label>
-          <input type="number" id="serial-no" placeholder="E.g., 1" required>
+<div class="container">
+    <!-- Input Form Card -->
+    <div class="card no-print">
+        <div class="card-header">
+            <h2>लोन किस्त कैलकुलेटर</h2>
+            <p>भुगतान अनुसूची और सारांश तैयार करें</p>
         </div>
-
-        <div class="form-group">
-          <label>Medicine Name</label>
-          <input type="text" id="med-name" placeholder="E.g., Paracetamol" required>
-        </div>
-
-        <div class="form-group">
-          <label>Remark</label>
-          <textarea id="med-remark" rows="3" placeholder="E.g., After meals"></textarea>
-        </div>
-
-        <button type="submit" id="submit-btn" class="submit-btn">Save Medicine</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Custom Alert Pop-up Modal -->
-  <div id="alert-backdrop" class="backdrop" style="z-index: 60;">
-    <div class="alert-popup">
-      <div class="alert-title" id="alert-title-text">Confirmation</div>
-      <div id="alert-message" class="alert-message">Are you sure?</div>
-      <div class="alert-buttons">
-        <button id="alert-cancel-btn" class="alert-btn alert-btn-cancel">Cancel</button>
-        <button id="alert-confirm-btn" class="alert-btn alert-btn-confirm">OK</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    /* ---------------- Dynamic PWA Manifest Generation ---------------- */
-    const manifestData = {
-      name: "Medicine Tracker",
-      short_name: "MedApp",
-      start_url: window.location.href,
-      display: "standalone",
-      background_color: "#f3f4f6",
-      theme_color: "#2563eb",
-      icons: [
-        {
-          src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232563eb'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>💊</text></svg>",
-          sizes: "192x192",
-          type: "image/svg+xml",
-          purpose: "any maskable"
-        },
-        {
-          src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232563eb'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>💊</text></svg>",
-          sizes: "512x512",
-          type: "image/svg+xml",
-          purpose: "any maskable"
-        }
-      ]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-    document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
-
-    /* ---------------- App Variables & DOM Elements ---------------- */
-    let medicines = JSON.parse(localStorage.getItem('medicines')) || [];
-    let savedTimerMins = parseInt(localStorage.getItem('timerDuration')) || 20;
-    let pendingAction = null;
-    let timerInterval = null;
-    let deferredPrompt = null;
-    let alarmInterval = null;
-
-    // Audio Context for Long Continuous Beep Sound
-    let audioCtx = null;
-
-    function playLongContinuousBeep() {
-      try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-
-        const osc = audioCtx.createOscillator();
-        const gainNode = audioCtx.createGain();
-        
-        osc.type = 'sine'; // Clean long tone
-        osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime); // High pitch C6 tone
-        
-        gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
-        
-        osc.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-        
-        osc.start();
-        osc.stop(audioCtx.currentTime + 1.2); // 1.2 seconds long continuous tone per cycle
-
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    function startAlarmSound() {
-      if (alarmInterval) return;
-      playLongContinuousBeep();
-      alarmInterval = setInterval(() => {
-        playLongContinuousBeep();
-      }, 1400); // Repeats the long beep sequence smoothly
-    }
-
-    function stopAlarmSound() {
-      if (alarmInterval) {
-        clearInterval(alarmInterval);
-        alarmInterval = null;
-      }
-    }
-
-    const openBtn = document.getElementById('open-btn');
-    const closeBtn = document.getElementById('close-btn');
-    const backdrop = document.getElementById('popup-backdrop');
-    const form = document.getElementById('medicine-form');
-    const medList = document.getElementById('medicine-list');
-    const popupTitle = document.getElementById('popup-title');
-    const submitBtn = document.getElementById('submit-btn');
-    const editIdInput = document.getElementById('edit-id');
-
-    // Settings Elements
-    const settingsBtn = document.getElementById('settings-btn');
-    const settingsBackdrop = document.getElementById('settings-backdrop');
-    const closeSettingsBtn = document.getElementById('close-settings-btn');
-    const resetStatusBtn = document.getElementById('reset-status-btn');
-    const timerDurationInput = document.getElementById('timer-duration-input');
-    const saveTimerBtn = document.getElementById('save-timer-btn');
-
-    // Custom Alert Elements
-    const alertBackdrop = document.getElementById('alert-backdrop');
-    const alertTitleText = document.getElementById('alert-title-text');
-    const alertMessage = document.getElementById('alert-message');
-    const alertCancelBtn = document.getElementById('alert-cancel-btn');
-    const alertConfirmBtn = document.getElementById('alert-confirm-btn');
-
-    // Install Banner & Guide Elements
-    const installBanner = document.getElementById('install-banner');
-    const installAppBtn = document.getElementById('install-app-btn');
-    const closeInstallBanner = document.getElementById('close-install-banner');
-    const guideBackdrop = document.getElementById('guide-backdrop');
-    const closeGuideBtn = document.getElementById('close-guide-btn');
-
-    /* ---------------- PWA Installation Logic ---------------- */
-    function checkAppInstallation() {
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-      const isDismissed = sessionStorage.getItem('installBannerDismissed');
-
-      if (!isStandalone && !isDismissed) {
-        installBanner.style.display = 'flex';
-      } else {
-        installBanner.style.display = 'none';
-      }
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      checkAppInstallation();
-    });
-
-    installAppBtn.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          installBanner.style.display = 'none';
-        }
-        deferredPrompt = null;
-      } else {
-        guideBackdrop.classList.add('active');
-      }
-    });
-
-    closeGuideBtn.addEventListener('click', () => {
-      guideBackdrop.classList.remove('active');
-    });
-
-    closeInstallBanner.addEventListener('click', () => {
-      installBanner.style.display = 'none';
-      sessionStorage.setItem('installBannerDismissed', 'true');
-    });
-
-    window.addEventListener('appinstalled', () => {
-      installBanner.style.display = 'none';
-      deferredPrompt = null;
-    });
-
-    /* ---------------- Settings & Timer Logic ---------------- */
-    settingsBtn.addEventListener('click', () => {
-      timerDurationInput.value = savedTimerMins;
-      settingsBackdrop.classList.add('active');
-    });
-
-    closeSettingsBtn.addEventListener('click', () => {
-      settingsBackdrop.classList.remove('active');
-    });
-
-    saveTimerBtn.addEventListener('click', () => {
-      const newDuration = parseInt(timerDurationInput.value);
-      if (newDuration > 0) {
-        savedTimerMins = newDuration;
-        localStorage.setItem('timerDuration', savedTimerMins);
-        settingsBackdrop.classList.remove('active');
-        showCustomAlert('Confirmation', `Timer default duration updated to ${savedTimerMins} minutes.`, null);
-      }
-    });
-
-    /* ---------------- Medicine Tracker Core Logic ---------------- */
-    function togglePopup(open, isEdit = false) {
-      if (open) {
-        if (!isEdit) {
-          form.reset();
-          editIdInput.value = '';
-          popupTitle.textContent = 'Add New Medicine';
-          submitBtn.textContent = 'Save Medicine';
-        }
-        backdrop.classList.add('active');
-      } else {
-        backdrop.classList.remove('active');
-      }
-    }
-
-    openBtn.addEventListener('click', () => togglePopup(true));
-    closeBtn.addEventListener('click', () => togglePopup(false));
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      
-      const editId = editIdInput.value;
-      const serialNo = document.getElementById('serial-no').value;
-      const name = document.getElementById('med-name').value;
-      const remark = document.getElementById('med-remark').value || '';
-
-      if (editId) {
-        medicines = medicines.map(med => {
-          if (med.id == editId) {
-            return { ...med, serialNo, name, remark };
-          }
-          return med;
-        });
-      } else {
-        const newMed = {
-          id: Date.now(),
-          serialNo,
-          name,
-          remark,
-          isTaken: false,
-          timerEndTimestamp: null,
-          notified: false
-        };
-        medicines.push(newMed);
-      }
-
-      saveAndRender();
-      form.reset();
-      togglePopup(false);
-    });
-
-    function editMedicine(id) {
-      const targetMed = medicines.find(med => med.id === id);
-      if (!targetMed) return;
-
-      editIdInput.value = targetMed.id;
-      document.getElementById('serial-no').value = targetMed.serialNo;
-      document.getElementById('med-name').value = targetMed.name;
-      document.getElementById('med-remark').value = targetMed.remark;
-
-      popupTitle.textContent = 'Edit Medicine';
-      submitBtn.textContent = 'Update Medicine';
-      togglePopup(true, true);
-    }
-
-    function deleteMedicine(id) {
-      const targetMed = medicines.find(med => med.id === id);
-      if (!targetMed) return;
-
-      showCustomAlert('Confirmation', `Are you sure you want to delete "${targetMed.name}"?`, () => {
-        medicines = medicines.filter(med => med.id !== id);
-        saveAndRender();
-      });
-    }
-
-    function showCustomAlert(title, message, onConfirm) {
-      alertTitleText.textContent = title;
-      alertMessage.textContent = message;
-      pendingAction = onConfirm;
-      alertBackdrop.classList.add('active');
-      
-      if (!onConfirm) {
-        alertCancelBtn.style.display = 'none';
-        alertConfirmBtn.textContent = 'OK';
-      } else {
-        alertCancelBtn.style.display = 'block';
-        alertConfirmBtn.textContent = 'Confirm';
-      }
-    }
-
-    function closeCustomAlert() {
-      stopAlarmSound();
-      alertBackdrop.classList.remove('active');
-      pendingAction = null;
-    }
-
-    alertCancelBtn.addEventListener('click', closeCustomAlert);
-    
-    alertConfirmBtn.addEventListener('click', () => {
-      if (pendingAction) pendingAction();
-      closeCustomAlert();
-    });
-
-    function toggleStatus(id) {
-      const targetMed = medicines.find(med => med.id === id);
-      if (!targetMed) return;
-
-      const actionText = targetMed.isTaken 
-        ? `Are you sure you want to mark "${targetMed.name}" as NOT taken?` 
-        : `Are you sure you want to mark "${targetMed.name}" as TAKEN? (${savedTimerMins}-min Timer will start)`;
-
-      showCustomAlert('Confirmation', actionText, () => {
-        medicines = medicines.map(med => {
-          if (med.id === id) {
-            const nextStatus = !med.isTaken;
-            return {
-              ...med,
-              isTaken: nextStatus,
-              timerEndTimestamp: nextStatus ? Date.now() + (savedTimerMins * 60 * 1000) : null,
-              notified: false
-            };
-          }
-          return med;
-        });
-        saveAndRender();
-      });
-    }
-
-    resetStatusBtn.addEventListener('click', () => {
-      if (medicines.length === 0) return;
-
-      showCustomAlert('Confirmation', 'Are you sure you want to reset all statuses to Red (×)?', () => {
-        medicines = medicines.map(med => ({
-          ...med,
-          isTaken: false,
-          timerEndTimestamp: null,
-          notified: false
-        }));
-        saveAndRender();
-        settingsBackdrop.classList.remove('active');
-      });
-    });
-
-    function updateTimerDisplays() {
-      const now = Date.now();
-      let needsSave = false;
-
-      medicines.forEach(med => {
-        if (med.isTaken && med.timerEndTimestamp) {
-          const remainingMs = med.timerEndTimestamp - now;
-          
-          if (remainingMs <= 0) {
-            med.timerEndTimestamp = null;
-            needsSave = true;
-
-            if (!med.notified) {
-              med.notified = true;
-              startAlarmSound();
-              showCustomAlert('⏰ Timer Finished!', `Time's up! Please take your medicine: "${med.name}"`, null);
-            }
-          } else {
-            const totalSeconds = Math.floor(remainingMs / 1000);
-            const mins = Math.floor(totalSeconds / 60);
-            const secs = totalSeconds % 60;
-            
-            const formattedMins = String(mins).padStart(2, '0');
-            const formattedSecs = String(secs).padStart(2, '0');
-
-            const badgeEl = document.getElementById(`timer-badge-${med.id}`);
-            if (badgeEl) {
-              badgeEl.textContent = `⏱️ ${formattedMins}:${formattedSecs}`;
-            }
-          }
-        }
-      });
-
-      if (needsSave) {
-        saveAndRender();
-      }
-    }
-
-    function startGlobalTimerLoop() {
-      if (!timerInterval) {
-        timerInterval = setInterval(updateTimerDisplays, 1000);
-      }
-    }
-
-    function saveAndRender() {
-      medicines.sort((a, b) => Number(a.serialNo) - Number(b.serialNo));
-      localStorage.setItem('medicines', JSON.stringify(medicines));
-      
-      medList.innerHTML = '';
-
-      if (medicines.length === 0) {
-        medList.innerHTML = `<p class="empty-state">No medicines added yet.<br>Click the + button to add one.</p>`;
-        return;
-      }
-
-      medicines.forEach((med) => {
-        const card = document.createElement('div');
-        card.className = `med-card ${med.isTaken ? 'card-green' : 'card-red'}`;
-
-        const showTimer = med.isTaken && med.timerEndTimestamp && (med.timerEndTimestamp > Date.now());
-
-        card.innerHTML = `
-          <div class="card-body">
-            <div class="card-info">
-              <div class="serial-box">${med.serialNo}</div>
-              <div class="details-box">
-                <div class="med-title">${med.name}</div>
-                ${med.remark ? `<div class="med-remark">${med.remark}</div>` : ''}
-              </div>
-            </div>
-            ${showTimer ? `<div id="timer-badge-${med.id}" class="timer-badge">⏱️ Calculating...</div>` : ''}
-          </div>
-
-          <div class="card-actions-bar">
-            <div class="action-group">
-              <button onclick="editMedicine(${med.id})" class="btn-action-text edit" title="Edit Medicine">
-                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                Edit
-              </button>
-              <button onclick="deleteMedicine(${med.id})" class="btn-action-text delete" title="Delete Medicine">
-                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                Delete
-              </button>
+        <div class="card-body">
+            <div class="input-group">
+                <label for="borrowerName">उधारकर्ता का नाम</label>
+                <input type="text" id="borrowerName" placeholder="उदा. राहुल शर्मा" required>
             </div>
 
-            <button onclick="toggleStatus(${med.id})" class="btn-status-toggle ${med.isTaken ? 'status-green' : 'status-red'}" title="Toggle Status">
-              ${med.isTaken ? '✓ Taken' : '× Not Taken'}
-            </button>
-          </div>
-        `;
+            <div class="input-group">
+                <label for="amount">लोन राशि (मूलधन ₹)</label>
+                <input type="number" id="amount" placeholder="उदा. 100000" required>
+            </div>
 
-        medList.appendChild(card);
-      });
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="interest">ब्याज दर (% वार्षिक)</label>
+                    <input type="number" id="interest" step="0.01" placeholder="उदा. 10" required>
+                </div>
 
-      updateTimerDisplays();
-      startGlobalTimerLoop();
+                <div class="input-group">
+                    <label for="tenure">अवधि (महीने)</label>
+                    <input type="number" id="tenure" placeholder="उदा. 12" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="loanDate">लोन की तारीख</label>
+                <input type="date" id="loanDate" required>
+            </div>
+
+            <button class="btn btn-primary" onclick="calculateEMI()">किस्त अनुसूची बनाएं</button>
+        </div>
+    </div>
+
+    <!-- Summary Section (ऊपर) -->
+    <div class="statement-card" id="resultBox">
+        <div class="summary-heading">सारांश</div>
+        <div class="summary-list">
+            <div class="summary-row">किस्त :- <strong id="emiValue">₹0</strong></div>
+            <div class="summary-row">उधारकर्ता का नाम :- <strong id="borrowerNameShow">-</strong></div>
+            <div class="summary-row">लोन की तारीख :- <strong id="loanDateShow">-</strong></div>
+            <div class="summary-row">अवधि :- <strong id="tenureShow">-</strong></div>
+            <div class="summary-row">मूलधन राशि :- <strong id="principalShow">₹0</strong></div>
+            <div class="summary-row">कुल ब्याज :- <strong id="totalInterest">₹0</strong></div>
+            <div class="summary-row">कुल देय राशि :- <strong id="totalPayment">₹0</strong></div>
+        </div>
+
+        <button class="btn btn-print no-print" onclick="handlePrint()">प्रिंट / पीडीएफ सेव करें</button>
+    </div>
+
+    <!-- Schedule Table (नीचे) -->
+    <div class="table-card" id="tableContainer">
+        <div class="table-header">
+            <h3>किस्त विवरण अनुसूची</h3>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>क्र. सं.</th>
+                        <th>किस्त की तारीख</th>
+                        <th>मासिक किस्त</th>
+                        <th>कटा हुआ ब्याज</th>
+                        <th>चुकाया गया मूलधन</th>
+                        <th>शेष लोन (बकाया)</th>
+                        <th>टिप्पणी / हस्ताक्षर</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleBody">
+                    <!-- Rows will be dynamically added here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Clean Custom Alert Modal -->
+<div class="modal-overlay" id="alertModal">
+    <div class="modal-box">
+        <p id="alertMessage">कृपया सही विवरण दर्ज करें।</p>
+        <button class="btn btn-primary" onclick="closeModal()">ठीक है</button>
+    </div>
+</div>
+
+<script>
+    // Set today's date by default when the page loads
+    document.getElementById('loanDate').valueAsDate = new Date();
+
+    let lastCalculatedEMI = 0;
+
+    function showModal(msg) {
+        document.getElementById('alertMessage').innerText = msg;
+        document.getElementById('alertModal').style.display = 'flex';
     }
 
-    checkAppInstallation();
-
-    /* ---------------- Robust Offline-First Service Worker ---------------- */
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        const swContent = `
-          const CACHE_NAME = 'med-tracker-cache-v2';
-          self.addEventListener('install', e => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', e => {
-            e.waitUntil(
-              caches.keys().then(keys => {
-                return Promise.all(
-                  keys.map(key => {
-                    if (key !== CACHE_NAME) return caches.delete(key);
-                  })
-                );
-              }).then(() => self.clients.claim())
-            );
-          });
-          self.addEventListener('fetch', e => {
-            e.respondWith(
-              caches.match(e.request).then(cachedResponse => {
-                if (cachedResponse) {
-                  // Return cached response immediately, and update cache in background
-                  fetch(e.request).then(networkResponse => {
-                    if (networkResponse && networkResponse.status === 200) {
-                      caches.open(CACHE_NAME).then(cache => cache.put(e.request, networkResponse));
-                    }
-                  }).catch(() => {});
-                  return cachedResponse;
-                }
-                return fetch(e.request).then(response => {
-                  return caches.open(CACHE_NAME).then(cache => {
-                    cache.put(e.request, response.clone());
-                    return response;
-                  });
-                }).catch(() => {
-                  return caches.match('./');
-                });
-              })
-            );
-          });
-        `;
-        const blob = new Blob([swContent], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
-      });
+    function closeModal() {
+        document.getElementById('alertModal').style.display = 'none';
     }
 
-    saveAndRender();
-  </script>
+    // Format date to DD-MM-YYYY
+    function formatDate(dateObj) {
+        let day = String(dateObj.getDate()).padStart(2, '0');
+        let month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        let year = dateObj.getFullYear();
+        return `${day}-${month}-${year}`;
+    }
+
+    function syncEMIDisplay() {
+        let emiEl = document.getElementById('emiValue');
+        if (!emiEl) return;
+        let currentText = (emiEl.textContent || "").trim();
+        if (lastCalculatedEMI > 0 && (!currentText || currentText === "₹0" || currentText === "0")) {
+            emiEl.textContent = "₹" + lastCalculatedEMI.toLocaleString('en-IN');
+        }
+    }
+
+    function calculateEMI(silent = false) {
+        let borrowerName = document.getElementById('borrowerName').value.trim();
+        let P = parseFloat(document.getElementById('amount').value);
+        let annualRate = parseFloat(document.getElementById('interest').value);
+        let N = parseInt(document.getElementById('tenure').value);
+        let loanDateInput = document.getElementById('loanDate').value;
+
+        if (!borrowerName || isNaN(P) || isNaN(annualRate) || isNaN(N) || P <= 0 || annualRate < 0 || N <= 0 || !loanDateInput) {
+            if (!silent) {
+                showModal("कृपया उधारकर्ता का नाम, लोन का सभी विवरण और सही तारीख दर्ज करें।");
+            }
+            return false;
+        }
+
+        // Parse Loan Date
+        let parts = loanDateInput.split('-');
+        let startYear = parseInt(parts[0]);
+        let startMonth = parseInt(parts[1]) - 1;
+        let startDay = parseInt(parts[2]);
+        let baseDate = new Date(startYear, startMonth, startDay);
+
+        // 1. Calculate Total Interest (Principal * Rate * Years / 100)
+        let years = N / 12;
+        let totalInterest = (P * annualRate * years) / 100;
+
+        // 2. Principal + Interest = Total Amount
+        let totalAmount = P + totalInterest;
+
+        // 3. Monthly EMI always in multiples of 100
+        let rawEMI = totalAmount / N;
+        let monthlyEMI = Math.round(rawEMI / 100) * 100;
+        if (monthlyEMI < 100 && totalAmount > 0) {
+            monthlyEMI = 100;
+        }
+        lastCalculatedEMI = monthlyEMI;
+
+        // Monthly interest and principal paid
+        let monthlyInterest = Math.round(totalInterest / N);
+        let monthlyPrincipalPaid = monthlyEMI - monthlyInterest;
+
+        // Update Summary
+        let emiText = "₹" + monthlyEMI.toLocaleString('en-IN');
+        document.getElementById('emiValue').textContent = emiText;
+        document.getElementById('borrowerNameShow').textContent = borrowerName;
+        document.getElementById('loanDateShow').textContent = formatDate(baseDate);
+        document.getElementById('tenureShow').textContent = N + (N === 1 ? " महीना" : " महीने");
+        document.getElementById('principalShow').textContent = "₹" + Math.round(P).toLocaleString('en-IN');
+        document.getElementById('totalInterest').textContent = "₹" + Math.round(totalInterest).toLocaleString('en-IN');
+        document.getElementById('totalPayment').textContent = "₹" + Math.round(totalAmount).toLocaleString('en-IN');
+        document.getElementById('resultBox').style.display = "block";
+
+        // Generate Schedule Table
+        let tbody = document.getElementById('scheduleBody');
+        tbody.innerHTML = "";
+
+        let remainingLoan = Math.round(P);
+
+        for (let i = 1; i <= N; i++) {
+            let currentInterest = monthlyInterest;
+            let currentPrincipal = monthlyPrincipalPaid;
+            let currentEMI = monthlyEMI;
+
+            // Calculate installment date
+            let kistDate = new Date(startYear, startMonth + i, startDay);
+            if (kistDate.getDate() !== startDay) {
+                kistDate = new Date(startYear, startMonth + i + 1, 0);
+            }
+
+            // Adjust final installment so remaining balance becomes exact 0
+            if (i === N || remainingLoan <= currentPrincipal) {
+                currentPrincipal = remainingLoan;
+                currentEMI = currentPrincipal + currentInterest;
+                remainingLoan = 0;
+            } else {
+                remainingLoan = remainingLoan - currentPrincipal;
+            }
+
+            let row = `
+                <tr>
+                    <td><strong>${i}</strong></td>
+                    <td>${formatDate(kistDate)}</td>
+                    <td><strong>₹${currentEMI.toLocaleString('en-IN')}</strong></td>
+                    <td style="color: #dc2626;">₹${currentInterest.toLocaleString('en-IN')}</td>
+                    <td style="color: #16a34a; font-weight: 600;">₹${currentPrincipal.toLocaleString('en-IN')}</td>
+                    <td>₹${remainingLoan.toLocaleString('en-IN')}</td>
+                    <td class="sign-col"></td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        }
+
+        document.getElementById('tableContainer').style.display = "block";
+        syncEMIDisplay();
+        return true;
+    }
+
+    function handlePrint() {
+        let ok = calculateEMI(false);
+        if (!ok) return;
+        syncEMIDisplay();
+        window.print();
+    }
+
+    window.addEventListener('beforeprint', function () {
+        calculateEMI(true);
+        syncEMIDisplay();
+    });
+</script>
+
 </body>
 </html>
