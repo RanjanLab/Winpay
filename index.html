@@ -9,6 +9,8 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            user-select: text;
+            -webkit-user-select: text;
         }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans Devanagari", sans-serif;
@@ -19,6 +21,8 @@
             align-items: center;
             padding: 24px 14px;
             line-height: 1.5;
+            user-select: text;
+            -webkit-user-select: text;
         }
         .container {
             width: 100%;
@@ -81,6 +85,8 @@
             color: #0f172a;
             background-color: #ffffff;
             transition: border-color 0.2s, box-shadow 0.2s;
+            user-select: text;
+            -webkit-user-select: text;
         }
         input:focus {
             outline: none;
@@ -150,6 +156,9 @@
         }
         .summary-row strong {
             font-weight: 700;
+        }
+        .print-only-row {
+            display: none;
         }
 
         /* Schedule Table */
@@ -255,9 +264,13 @@
                 font-size: 13pt;
                 line-height: 1.45;
                 display: block;
+                font-family: "Noto Sans Devanagari", Arial, Helvetica, sans-serif;
             }
-            .no-print, .modal-overlay {
+            .no-print, .modal-overlay, .screen-only-row {
                 display: none !important;
+            }
+            .print-only-row {
+                display: block !important;
             }
             .container {
                 width: 100%;
@@ -313,6 +326,7 @@
                 font-size: 15pt;
                 font-weight: 800;
                 color: #000000;
+                font-family: Arial, Helvetica, sans-serif;
             }
             .table-header {
                 margin-bottom: 12px;
@@ -342,6 +356,7 @@
                 font-size: 11.5pt;
                 font-weight: 700;
                 line-height: 1.3;
+                font-family: Arial, Helvetica, "Noto Sans Devanagari", sans-serif;
             }
             th {
                 font-size: 11.5pt;
@@ -419,7 +434,8 @@
     <div class="statement-card" id="resultBox">
         <div class="summary-heading">सारांश</div>
         <div class="summary-list">
-            <div class="summary-row">किस्त :- <strong id="emiValue">₹0</strong></div>
+            <div class="summary-row screen-only-row">किस्त :- <strong id="emiValue">₹0</strong></div>
+            <div class="summary-row print-only-row">किस्त :- <strong id="printOnlyEMI">Rs. 0</strong></div>
             <div class="summary-row">उधारकर्ता का नाम :- <strong id="borrowerNameShow">-</strong></div>
             <div class="summary-row">लोन की तारीख :- <strong id="loanDateShow">-</strong></div>
             <div class="summary-row">अवधि :- <strong id="tenureShow">-</strong></div>
@@ -488,12 +504,42 @@
         return `${day}-${month}-${year}`;
     }
 
-    function syncEMIDisplay() {
-        let emiEl = document.getElementById('emiValue');
-        if (!emiEl) return;
-        let currentText = (emiEl.textContent || "").trim();
-        if (lastCalculatedEMI > 0 && (!currentText || currentText === "₹0" || currentText === "0")) {
-            emiEl.textContent = "₹" + lastCalculatedEMI.toLocaleString('en-IN');
+    function formatINR(num) {
+        let n = Math.round(Number(num) || 0);
+        return "₹" + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function formatPrintINR(num) {
+        let n = Math.round(Number(num) || 0);
+        return "Rs. " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function updateEMIFields(amount) {
+        if (amount <= 0) return;
+        document.getElementById('emiValue').textContent = formatINR(amount);
+        document.getElementById('printOnlyEMI').textContent = formatPrintINR(amount);
+    }
+
+    function syncPrintEMI() {
+        let P = parseFloat(document.getElementById('amount').value);
+        let annualRate = parseFloat(document.getElementById('interest').value);
+        let N = parseInt(document.getElementById('tenure').value);
+
+        let emiToUse = lastCalculatedEMI;
+        if (!isNaN(P) && !isNaN(annualRate) && !isNaN(N) && P > 0 && annualRate >= 0 && N > 0) {
+            let years = N / 12;
+            let totalInterest = (P * annualRate * years) / 100;
+            let totalAmount = P + totalInterest;
+            let monthlyEMI = Math.round((totalAmount / N) / 100) * 100;
+            if (monthlyEMI < 100 && totalAmount > 0) {
+                monthlyEMI = 100;
+            }
+            emiToUse = monthlyEMI;
+            lastCalculatedEMI = monthlyEMI;
+        }
+
+        if (emiToUse > 0) {
+            updateEMIFields(emiToUse);
         }
     }
 
@@ -538,14 +584,13 @@
         let monthlyPrincipalPaid = monthlyEMI - monthlyInterest;
 
         // Update Summary
-        let emiText = "₹" + monthlyEMI.toLocaleString('en-IN');
-        document.getElementById('emiValue').textContent = emiText;
+        updateEMIFields(monthlyEMI);
         document.getElementById('borrowerNameShow').textContent = borrowerName;
         document.getElementById('loanDateShow').textContent = formatDate(baseDate);
         document.getElementById('tenureShow').textContent = N + (N === 1 ? " महीना" : " महीने");
-        document.getElementById('principalShow').textContent = "₹" + Math.round(P).toLocaleString('en-IN');
-        document.getElementById('totalInterest').textContent = "₹" + Math.round(totalInterest).toLocaleString('en-IN');
-        document.getElementById('totalPayment').textContent = "₹" + Math.round(totalAmount).toLocaleString('en-IN');
+        document.getElementById('principalShow').textContent = formatINR(P);
+        document.getElementById('totalInterest').textContent = formatINR(totalInterest);
+        document.getElementById('totalPayment').textContent = formatINR(totalAmount);
         document.getElementById('resultBox').style.display = "block";
 
         // Generate Schedule Table
@@ -578,10 +623,10 @@
                 <tr>
                     <td><strong>${i}</strong></td>
                     <td>${formatDate(kistDate)}</td>
-                    <td><strong>₹${currentEMI.toLocaleString('en-IN')}</strong></td>
-                    <td style="color: #dc2626;">₹${currentInterest.toLocaleString('en-IN')}</td>
-                    <td style="color: #16a34a; font-weight: 600;">₹${currentPrincipal.toLocaleString('en-IN')}</td>
-                    <td>₹${remainingLoan.toLocaleString('en-IN')}</td>
+                    <td><strong>${formatINR(currentEMI)}</strong></td>
+                    <td style="color: #dc2626;">${formatINR(currentInterest)}</td>
+                    <td style="color: #16a34a; font-weight: 600;">${formatINR(currentPrincipal)}</td>
+                    <td>${formatINR(remainingLoan)}</td>
                     <td class="sign-col"></td>
                 </tr>
             `;
@@ -589,20 +634,20 @@
         }
 
         document.getElementById('tableContainer').style.display = "block";
-        syncEMIDisplay();
+        syncPrintEMI();
         return true;
     }
 
     function handlePrint() {
         let ok = calculateEMI(false);
         if (!ok) return;
-        syncEMIDisplay();
+        syncPrintEMI();
         window.print();
     }
 
     window.addEventListener('beforeprint', function () {
         calculateEMI(true);
-        syncEMIDisplay();
+        syncPrintEMI();
     });
 </script>
 
