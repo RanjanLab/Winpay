@@ -670,6 +670,9 @@
 </div>
 
 <script>
+    const DEFAULT_APP_TITLE = "EMI Calculator";
+    let originalTitleBeforePrint = DEFAULT_APP_TITLE;
+
     // 1. Setup Dynamic PWA Icon, Manifest & Offline Service Worker
     (function setupPWA() {
         function createAppIconDataURL(size) {
@@ -784,7 +787,6 @@
         hideBottomInstallBanner();
     });
 
-    // Show bottom install banner shortly after opening if not already installed
     window.addEventListener('load', () => {
         if (!isAppInstalled()) {
             setTimeout(() => {
@@ -815,7 +817,7 @@
         hideBottomInstallBanner();
     });
 
-    // 3. Keyboard Suggestion & Number Sanitization (Ensures tapping keyboard suggestions always inserts cleanly)
+    // 3. Keyboard Suggestion & Number Sanitization
     function normalizeNumericString(val, allowDecimal) {
         if (!val) return '';
         const hindiDigits = '०१२३४५६७८९';
@@ -902,6 +904,17 @@
         return `${day}-${month}-${year}`;
     }
 
+    function formatLoanDateForFileName(rawDateVal) {
+        if (rawDateVal) {
+            let parts = rawDateVal.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+        }
+        let shown = document.getElementById('loanDateShow').textContent.trim();
+        return shown && shown !== '-' ? shown : '';
+    }
+
     function formatINR(num) {
         let n = Math.round(Number(num) || 0);
         return "₹" + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -939,6 +952,31 @@
         if (emiToUse > 0) {
             updateEMIFields(emiToUse);
         }
+    }
+
+    function getSanitizedPrintFileName() {
+        let name = document.getElementById('borrowerName').value.trim();
+        if (!name) {
+            name = document.getElementById('borrowerNameShow').textContent.trim();
+        }
+        let loanDateStr = formatLoanDateForFileName(document.getElementById('loanDate').value);
+
+        let combined = name && name !== '-' ? name : DEFAULT_APP_TITLE;
+        if (loanDateStr) {
+            combined = `${combined} - ${loanDateStr}`;
+        }
+
+        let safeName = combined.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        return safeName || DEFAULT_APP_TITLE;
+    }
+
+    function applyBorrowerPrintTitle() {
+        originalTitleBeforePrint = document.title || DEFAULT_APP_TITLE;
+        document.title = getSanitizedPrintFileName();
+    }
+
+    function restoreOriginalTitle() {
+        document.title = originalTitleBeforePrint || DEFAULT_APP_TITLE;
     }
 
     function calculateEMI(silent = false) {
@@ -1057,12 +1095,19 @@
         let ok = calculateEMI(true);
         if (!ok) return;
         syncPrintEMI();
+        applyBorrowerPrintTitle();
         window.print();
+        setTimeout(restoreOriginalTitle, 800);
     }
 
     window.addEventListener('beforeprint', function () {
         calculateEMI(true);
         syncPrintEMI();
+        applyBorrowerPrintTitle();
+    });
+
+    window.addEventListener('afterprint', function () {
+        restoreOriginalTitle();
     });
 </script>
 
