@@ -2,8 +2,14 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>लोन किस्त और भुगतान अनुसूची</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#1e40af">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="EMI Calculator">
+    <title>EMI Calculator</title>
+    <link id="pwaManifest" rel="manifest" href="">
+    <link id="appleTouchIcon" rel="apple-touch-icon" href="">
     <style>
         * {
             box-sizing: border-box;
@@ -19,10 +25,11 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 24px 14px;
+            padding: 24px 14px 96px;
             line-height: 1.5;
             user-select: text;
             -webkit-user-select: text;
+            min-height: 100dvh;
         }
         .container {
             width: 100%;
@@ -81,12 +88,15 @@
             padding: 11px 12px;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
-            font-size: 15px;
+            font-size: 16px;
             color: #0f172a;
             background-color: #ffffff;
             transition: border-color 0.2s, box-shadow 0.2s;
             user-select: text;
             -webkit-user-select: text;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
         }
         input:focus {
             outline: none;
@@ -106,6 +116,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
+            touch-action: manipulation;
         }
         .btn:active {
             transform: scale(0.99);
@@ -278,6 +289,104 @@
             margin-bottom: 18px;
         }
 
+        /* Bottom PWA Install Banner */
+        .install-banner {
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            max-width: 480px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 950;
+            transform: translateY(140%);
+            opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+        }
+        .install-banner.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .install-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .install-app-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .install-banner-text {
+            min-width: 0;
+        }
+        .install-banner-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .install-banner-sub {
+            font-size: 12px;
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .install-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .btn-install-now {
+            background-color: #1e40af;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-install-now:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-install-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 16px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
         /* Bold, Spacious & Non-Clipping Print / PDF Styling */
         @media print {
             @page {
@@ -294,7 +403,7 @@
                 display: block;
                 font-family: "Noto Sans Devanagari", Arial, Helvetica, sans-serif;
             }
-            .no-print, .modal-overlay, .screen-only-row {
+            .no-print, .modal-overlay, .screen-only-row, .install-banner {
                 display: none !important;
             }
             .print-only-row {
@@ -449,38 +558,40 @@
     <!-- Input Form Card -->
     <div class="card no-print" id="calculatorCard">
         <div class="card-header">
-            <h2>लोन किस्त कैलकुलेटर</h2>
+            <h2>EMI Calculator</h2>
             <p>भुगतान अनुसूची और सारांश तैयार करें</p>
         </div>
         <div class="card-body">
-            <div class="input-group">
-                <label for="borrowerName">उधारकर्ता का नाम</label>
-                <input type="text" id="borrowerName" placeholder="उदा. राहुल शर्मा" required>
-            </div>
-
-            <div class="input-group">
-                <label for="amount">लोन राशि (मूलधन ₹)</label>
-                <input type="number" id="amount" placeholder="उदा. 100000" required>
-            </div>
-
-            <div class="input-row">
+            <form id="emiForm" autocomplete="on" onsubmit="event.preventDefault(); calculateEMI();">
                 <div class="input-group">
-                    <label for="interest">ब्याज दर (% वार्षिक)</label>
-                    <input type="number" id="interest" step="0.01" placeholder="उदा. 10" required>
+                    <label for="borrowerName">उधारकर्ता का नाम</label>
+                    <input type="text" id="borrowerName" name="borrowerName" autocomplete="name" enterkeyhint="next" placeholder="उदा. राहुल शर्मा" required>
                 </div>
 
                 <div class="input-group">
-                    <label for="tenure">अवधि (महीने)</label>
-                    <input type="number" id="tenure" placeholder="उदा. 12" required>
+                    <label for="amount">लोन राशि (मूलधन ₹)</label>
+                    <input type="text" inputmode="decimal" id="amount" name="loanAmount" autocomplete="on" enterkeyhint="next" placeholder="उदा. 100000" required>
                 </div>
-            </div>
 
-            <div class="input-group">
-                <label for="loanDate">लोन की तारीख</label>
-                <input type="date" id="loanDate" required>
-            </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="interest">ब्याज दर (% वार्षिक)</label>
+                        <input type="text" inputmode="decimal" id="interest" name="interestRate" autocomplete="on" enterkeyhint="next" placeholder="उदा. 10" required>
+                    </div>
 
-            <button class="btn btn-primary" onclick="calculateEMI()">किस्त अनुसूची बनाएं</button>
+                    <div class="input-group">
+                        <label for="tenure">अवधि (महीने)</label>
+                        <input type="text" inputmode="numeric" id="tenure" name="tenureMonths" autocomplete="on" enterkeyhint="done" placeholder="उदा. 12" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="loanDate">लोन की तारीख</label>
+                    <input type="date" id="loanDate" name="loanDate" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">किस्त अनुसूची बनाएं</button>
+            </form>
         </div>
     </div>
 
@@ -506,7 +617,7 @@
             <div class="summary-row print-order-payment">कुल देय राशि :- <strong id="totalPayment">₹0</strong></div>
         </div>
 
-        <button class="btn btn-print no-print" onclick="handlePrint()">प्रिंट / पीडीएफ सेव करें</button>
+        <button type="button" class="btn btn-print no-print" onclick="handlePrint()">प्रिंट / पीडीएफ सेव करें</button>
     </div>
 
     <!-- Schedule Table (नीचे) -->
@@ -535,16 +646,215 @@
     </div>
 </div>
 
+<!-- Bottom Install App Banner -->
+<div class="install-banner no-print" id="installBanner" role="region" aria-label="ऐप इंस्टॉल करें">
+    <div class="install-banner-left">
+        <div class="install-app-icon">₹</div>
+        <div class="install-banner-text">
+            <div class="install-banner-title">EMI Calculator</div>
+            <div class="install-banner-sub">तेज़ और ऑफलाइन उपयोग के लिए ऐप इंस्टॉल करें</div>
+        </div>
+    </div>
+    <div class="install-banner-actions">
+        <button type="button" class="btn-install-now" id="installBtn">इंस्टॉल करें</button>
+        <button type="button" class="btn-install-close" id="closeInstallBanner" aria-label="बंद करें">&times;</button>
+    </div>
+</div>
+
 <!-- Clean Custom Alert Modal -->
 <div class="modal-overlay" id="alertModal">
     <div class="modal-box">
         <p id="alertMessage">कृपया सही विवरण दर्ज करें।</p>
-        <button class="btn btn-primary" onclick="closeModal()">ठीक है</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal()">ठीक है</button>
     </div>
 </div>
 
 <script>
-    // Set today's date by default when the page loads
+    // 1. Setup Dynamic PWA Icon, Manifest & Offline Service Worker
+    (function setupPWA() {
+        function createAppIconDataURL(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#1e3a8a');
+            grad.addColorStop(1, '#2563eb');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${Math.round(size * 0.52)}px Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('₹', size / 2, size / 2 + size * 0.03);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        const icon192 = createAppIconDataURL(192);
+        const icon512 = createAppIconDataURL(512);
+
+        const appleIcon = document.getElementById('appleTouchIcon');
+        if (appleIcon) appleIcon.href = icon192;
+
+        const manifestObj = {
+            name: "EMI Calculator",
+            short_name: "EMI Calculator",
+            description: "EMI Calculator और भुगतान अनुसूची",
+            start_url: window.location.href,
+            scope: "./",
+            display: "standalone",
+            orientation: "portrait",
+            background_color: "#f8fafc",
+            theme_color: "#1e40af",
+            icons: [
+                { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+                { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+        };
+
+        try {
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestURL = URL.createObjectURL(manifestBlob);
+            document.getElementById('pwaManifest').setAttribute('href', manifestURL);
+        } catch (e) {}
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+            const swCode = `
+                const CACHE_NAME = 'emi-calculator-pwa-v1';
+                self.addEventListener('install', (event) => {
+                    self.skipWaiting();
+                    event.waitUntil(
+                        caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href]).catch(() => {}))
+                    );
+                });
+                self.addEventListener('activate', (event) => {
+                    event.waitUntil(self.clients.claim());
+                });
+                self.addEventListener('fetch', (event) => {
+                    if (event.request.method !== 'GET') return;
+                    event.respondWith(
+                        fetch(event.request)
+                            .then((res) => {
+                                const resClone = res.clone();
+                                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone)).catch(() => {});
+                                return res;
+                            })
+                            .catch(() => caches.match(event.request))
+                    );
+                });
+            `;
+            try {
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swURL = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swURL).catch(() => {});
+            } catch (e) {}
+        }
+    })();
+
+    // 2. Bottom Install Banner Logic
+    let deferredInstallPrompt = null;
+    const installBanner = document.getElementById('installBanner');
+    const installBtn = document.getElementById('installBtn');
+    const closeInstallBanner = document.getElementById('closeInstallBanner');
+
+    function isAppInstalled() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function showBottomInstallBanner() {
+        if (isAppInstalled()) return;
+        installBanner.classList.add('show');
+    }
+
+    function hideBottomInstallBanner() {
+        installBanner.classList.remove('show');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        showBottomInstallBanner();
+    });
+
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        hideBottomInstallBanner();
+    });
+
+    // Show bottom install banner shortly after opening if not already installed
+    window.addEventListener('load', () => {
+        if (!isAppInstalled()) {
+            setTimeout(() => {
+                showBottomInstallBanner();
+            }, 600);
+        }
+    });
+
+    installBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choiceResult = await deferredInstallPrompt.userChoice;
+            if (choiceResult && choiceResult.outcome === 'accepted') {
+                hideBottomInstallBanner();
+            }
+            deferredInstallPrompt = null;
+        } else {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            if (isIOS) {
+                showModal("ऐप इंस्टॉल करने के लिए नीचे Share बटन पर टैप करें और 'Add to Home Screen' चुनें।");
+            } else {
+                showModal("ऐप इंस्टॉल करने के लिए ब्राउज़र के ऊपर दाईं ओर ⋮ (Menu) पर टैप करें और 'Install app' या 'Add to Home screen' चुनें।");
+            }
+        }
+    });
+
+    closeInstallBanner.addEventListener('click', () => {
+        hideBottomInstallBanner();
+    });
+
+    // 3. Keyboard Suggestion & Number Sanitization (Ensures tapping keyboard suggestions always inserts cleanly)
+    function normalizeNumericString(val, allowDecimal) {
+        if (!val) return '';
+        const hindiDigits = '०१२३४५६७८९';
+        let converted = String(val).replace(/[०-९]/g, d => hindiDigits.indexOf(d));
+        converted = converted.replace(/[,₹\s]/g, '');
+        if (allowDecimal) {
+            converted = converted.replace(/[^0-9.]/g, '');
+            const parts = converted.split('.');
+            if (parts.length > 2) {
+                converted = parts[0] + '.' + parts.slice(1).join('');
+            }
+        } else {
+            converted = converted.replace(/[^0-9]/g, '');
+        }
+        return converted;
+    }
+
+    function attachKeyboardSuggestionSupport(inputId, allowDecimal) {
+        const el = document.getElementById(inputId);
+        if (!el) return;
+
+        const syncValue = () => {
+            const cleaned = normalizeNumericString(el.value, allowDecimal);
+            if (el.value !== cleaned) {
+                el.value = cleaned;
+            }
+        };
+
+        el.addEventListener('input', syncValue);
+        el.addEventListener('change', syncValue);
+        el.addEventListener('compositionend', syncValue);
+        el.addEventListener('blur', syncValue);
+    }
+
+    attachKeyboardSuggestionSupport('amount', true);
+    attachKeyboardSuggestionSupport('interest', true);
+    attachKeyboardSuggestionSupport('tenure', false);
+
+    // 4. Core Calculator & Schedule Logic
     document.getElementById('loanDate').valueAsDate = new Date();
 
     let lastCalculatedEMI = 0;
@@ -585,7 +895,6 @@
         }
     });
 
-    // Format date to DD-MM-YYYY
     function formatDate(dateObj) {
         let day = String(dateObj.getDate()).padStart(2, '0');
         let month = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -610,9 +919,9 @@
     }
 
     function syncPrintEMI() {
-        let P = parseFloat(document.getElementById('amount').value);
-        let annualRate = parseFloat(document.getElementById('interest').value);
-        let N = parseInt(document.getElementById('tenure').value);
+        let P = parseFloat(normalizeNumericString(document.getElementById('amount').value, true));
+        let annualRate = parseFloat(normalizeNumericString(document.getElementById('interest').value, true));
+        let N = parseInt(normalizeNumericString(document.getElementById('tenure').value, false), 10);
 
         let emiToUse = lastCalculatedEMI;
         if (!isNaN(P) && !isNaN(annualRate) && !isNaN(N) && P > 0 && annualRate >= 0 && N > 0) {
@@ -634,9 +943,17 @@
 
     function calculateEMI(silent = false) {
         let borrowerName = document.getElementById('borrowerName').value.trim();
-        let P = parseFloat(document.getElementById('amount').value);
-        let annualRate = parseFloat(document.getElementById('interest').value);
-        let N = parseInt(document.getElementById('tenure').value);
+        let amountStr = normalizeNumericString(document.getElementById('amount').value, true);
+        let interestStr = normalizeNumericString(document.getElementById('interest').value, true);
+        let tenureStr = normalizeNumericString(document.getElementById('tenure').value, false);
+
+        document.getElementById('amount').value = amountStr;
+        document.getElementById('interest').value = interestStr;
+        document.getElementById('tenure').value = tenureStr;
+
+        let P = parseFloat(amountStr);
+        let annualRate = parseFloat(interestStr);
+        let N = parseInt(tenureStr, 10);
         let loanDateInput = document.getElementById('loanDate').value;
 
         if (!borrowerName || isNaN(P) || isNaN(annualRate) || isNaN(N) || P <= 0 || annualRate < 0 || N <= 0 || !loanDateInput) {
@@ -648,9 +965,9 @@
 
         // Parse Loan Date
         let parts = loanDateInput.split('-');
-        let startYear = parseInt(parts[0]);
-        let startMonth = parseInt(parts[1]) - 1;
-        let startDay = parseInt(parts[2]);
+        let startYear = parseInt(parts[0], 10);
+        let startMonth = parseInt(parts[1], 10) - 1;
+        let startDay = parseInt(parts[2], 10);
         let baseDate = new Date(startYear, startMonth, startDay);
 
         // 1. Calculate Total Interest (Principal * Rate * Years / 100)
