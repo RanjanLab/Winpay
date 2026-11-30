@@ -864,7 +864,7 @@
     attachKeyboardSuggestionSupport('interest', true);
     attachKeyboardSuggestionSupport('tenure', false);
 
-    // 4. Core Calculator & Schedule Logic
+    // 4. Core Calculator & Schedule Logic (Reducing Balance Method)
     document.getElementById('loanDate').valueAsDate = new Date();
 
     let lastCalculatedEMI = 0;
@@ -935,26 +935,38 @@
     }
 
     function computeScheduleData(P, annualRate, N) {
-        let years = N / 12;
-        let totalInterest = (P * annualRate * years) / 100;
-        let totalAmount = P + totalInterest;
+        let monthlyRate = (annualRate / 12) / 100;
+        let rawEMI = 0;
 
-        let rawEMI = totalAmount / N;
-        let monthlyEMI = Math.round(rawEMI / 100) * 100;
-        if (monthlyEMI < 100 && totalAmount > 0) {
-            monthlyEMI = 100;
+        if (monthlyRate === 0) {
+            rawEMI = P / N;
+        } else {
+            let factor = Math.pow(1 + monthlyRate, N);
+            rawEMI = (P * monthlyRate * factor) / (factor - 1);
         }
 
-        let monthlyInterest = Math.round(totalInterest / N);
-        let monthlyPrincipalPaid = monthlyEMI - monthlyInterest;
+        // Round EMI to nearest 100 for clean monthly installments
+        let monthlyEMI = Math.round(rawEMI / 100) * 100;
+        if (monthlyEMI < 100 && P > 0) {
+            monthlyEMI = Math.ceil(rawEMI);
+        }
+
+        // Ensure first month's EMI is always higher than first month's interest so principal reduces
+        let firstMonthInterest = Math.round(P * monthlyRate);
+        if (monthlyEMI <= firstMonthInterest && P > 0) {
+            monthlyEMI = Math.ceil((firstMonthInterest + (P / N)) / 100) * 100;
+        }
 
         let remainingLoan = Math.round(P);
         let rows = [];
+        let totalInterestAccumulated = 0;
+        let totalPaidAccumulated = 0;
         let finalEMI = monthlyEMI;
 
         for (let i = 1; i <= N; i++) {
-            let currentInterest = monthlyInterest;
-            let currentPrincipal = monthlyPrincipalPaid;
+            // Reducing balance: Interest is calculated on the remaining loan balance each month
+            let currentInterest = Math.round(remainingLoan * monthlyRate);
+            let currentPrincipal = monthlyEMI - currentInterest;
             let currentEMI = monthlyEMI;
 
             if (i === N || remainingLoan <= currentPrincipal) {
@@ -964,6 +976,9 @@
             } else {
                 remainingLoan = remainingLoan - currentPrincipal;
             }
+
+            totalInterestAccumulated += currentInterest;
+            totalPaidAccumulated += currentEMI;
 
             if (i === N) {
                 finalEMI = currentEMI;
@@ -976,11 +991,13 @@
                 principal: currentPrincipal,
                 remaining: remainingLoan
             });
+
+            if (remainingLoan === 0) break;
         }
 
         return {
-            totalInterest,
-            totalAmount,
+            totalInterest: totalInterestAccumulated,
+            totalAmount: totalPaidAccumulated,
             monthlyEMI,
             finalEMI,
             rows
@@ -1077,10 +1094,11 @@
         lastCalculatedFinalEMI = calc.finalEMI;
 
         // Update Summary
+        let actualMonths = calc.rows.length;
         updateEMIFields(calc.monthlyEMI, calc.finalEMI);
         document.getElementById('borrowerNameShow').textContent = borrowerName;
         document.getElementById('loanDateShow').textContent = formatDate(baseDate);
-        document.getElementById('tenureShow').textContent = N + (N === 1 ? " महीना" : " महीने");
+        document.getElementById('tenureShow').textContent = actualMonths + (actualMonths === 1 ? " महीना" : " महीने");
         document.getElementById('principalShow').textContent = formatINR(P);
         document.getElementById('totalInterest').textContent = formatINR(calc.totalInterest);
         document.getElementById('totalPayment').textContent = formatINR(calc.totalAmount);
