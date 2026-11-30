@@ -425,20 +425,23 @@
             .print-order-emi {
                 order: 2 !important;
             }
-            .print-order-date {
+            .print-order-last-emi {
                 order: 3 !important;
             }
-            .print-order-tenure {
+            .print-order-date {
                 order: 4 !important;
             }
-            .print-order-principal {
+            .print-order-tenure {
                 order: 5 !important;
             }
-            .print-order-interest {
+            .print-order-principal {
                 order: 6 !important;
             }
-            .print-order-payment {
+            .print-order-interest {
                 order: 7 !important;
+            }
+            .print-order-payment {
+                order: 8 !important;
             }
             .container {
                 width: 100%;
@@ -613,6 +616,7 @@
         <div class="summary-list">
             <div class="summary-row screen-only-row">किस्त :- <strong id="emiValue">₹0</strong></div>
             <div class="summary-row print-only-row print-order-emi">किस्त :- <strong id="printOnlyEMI">Rs. 0</strong></div>
+            <div class="summary-row print-only-row print-order-last-emi">अंतिम किस्त :- <strong id="printOnlyLastEMI">Rs. 0</strong></div>
             <div class="summary-row print-order-borrower">उधारकर्ता का नाम :- <strong id="borrowerNameShow">-</strong></div>
             <div class="summary-row print-order-date">लोन की तारीख :- <strong id="loanDateShow">-</strong></div>
             <div class="summary-row print-order-tenure">अवधि :- <strong id="tenureShow">-</strong></div>
@@ -864,6 +868,7 @@
     document.getElementById('loanDate').valueAsDate = new Date();
 
     let lastCalculatedEMI = 0;
+    let lastCalculatedFinalEMI = 0;
     let isSummaryOpen = false;
 
     function showModal(msg) {
@@ -929,10 +934,67 @@
         return "Rs. " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     }
 
-    function updateEMIFields(amount) {
-        if (amount <= 0) return;
-        document.getElementById('emiValue').textContent = formatINR(amount);
-        document.getElementById('printOnlyEMI').textContent = formatPrintINR(amount);
+    function computeScheduleData(P, annualRate, N) {
+        let years = N / 12;
+        let totalInterest = (P * annualRate * years) / 100;
+        let totalAmount = P + totalInterest;
+
+        let rawEMI = totalAmount / N;
+        let monthlyEMI = Math.round(rawEMI / 100) * 100;
+        if (monthlyEMI < 100 && totalAmount > 0) {
+            monthlyEMI = 100;
+        }
+
+        let monthlyInterest = Math.round(totalInterest / N);
+        let monthlyPrincipalPaid = monthlyEMI - monthlyInterest;
+
+        let remainingLoan = Math.round(P);
+        let rows = [];
+        let finalEMI = monthlyEMI;
+
+        for (let i = 1; i <= N; i++) {
+            let currentInterest = monthlyInterest;
+            let currentPrincipal = monthlyPrincipalPaid;
+            let currentEMI = monthlyEMI;
+
+            if (i === N || remainingLoan <= currentPrincipal) {
+                currentPrincipal = remainingLoan;
+                currentEMI = currentPrincipal + currentInterest;
+                remainingLoan = 0;
+            } else {
+                remainingLoan = remainingLoan - currentPrincipal;
+            }
+
+            if (i === N) {
+                finalEMI = currentEMI;
+            }
+
+            rows.push({
+                index: i,
+                emi: currentEMI,
+                interest: currentInterest,
+                principal: currentPrincipal,
+                remaining: remainingLoan
+            });
+        }
+
+        return {
+            totalInterest,
+            totalAmount,
+            monthlyEMI,
+            finalEMI,
+            rows
+        };
+    }
+
+    function updateEMIFields(amount, finalAmount) {
+        if (amount > 0) {
+            document.getElementById('emiValue').textContent = formatINR(amount);
+            document.getElementById('printOnlyEMI').textContent = formatPrintINR(amount);
+        }
+        if (typeof finalAmount === 'number' && finalAmount >= 0) {
+            document.getElementById('printOnlyLastEMI').textContent = formatPrintINR(finalAmount);
+        }
     }
 
     function syncPrintEMI() {
@@ -941,20 +1003,18 @@
         let N = parseInt(normalizeNumericString(document.getElementById('tenure').value, false), 10);
 
         let emiToUse = lastCalculatedEMI;
+        let finalEmiToUse = lastCalculatedFinalEMI;
+
         if (!isNaN(P) && !isNaN(annualRate) && !isNaN(N) && P > 0 && annualRate >= 0 && N > 0) {
-            let years = N / 12;
-            let totalInterest = (P * annualRate * years) / 100;
-            let totalAmount = P + totalInterest;
-            let monthlyEMI = Math.round((totalAmount / N) / 100) * 100;
-            if (monthlyEMI < 100 && totalAmount > 0) {
-                monthlyEMI = 100;
-            }
-            emiToUse = monthlyEMI;
-            lastCalculatedEMI = monthlyEMI;
+            const calc = computeScheduleData(P, annualRate, N);
+            emiToUse = calc.monthlyEMI;
+            finalEmiToUse = calc.finalEMI;
+            lastCalculatedEMI = emiToUse;
+            lastCalculatedFinalEMI = finalEmiToUse;
         }
 
         if (emiToUse > 0) {
-            updateEMIFields(emiToUse);
+            updateEMIFields(emiToUse, finalEmiToUse);
         }
     }
 
@@ -1012,33 +1072,18 @@
         let startDay = parseInt(parts[2], 10);
         let baseDate = new Date(startYear, startMonth, startDay);
 
-        // 1. Calculate Total Interest (Principal * Rate * Years / 100)
-        let years = N / 12;
-        let totalInterest = (P * annualRate * years) / 100;
-
-        // 2. Principal + Interest = Total Amount
-        let totalAmount = P + totalInterest;
-
-        // 3. Monthly EMI always in multiples of 100
-        let rawEMI = totalAmount / N;
-        let monthlyEMI = Math.round(rawEMI / 100) * 100;
-        if (monthlyEMI < 100 && totalAmount > 0) {
-            monthlyEMI = 100;
-        }
-        lastCalculatedEMI = monthlyEMI;
-
-        // Monthly interest and principal paid
-        let monthlyInterest = Math.round(totalInterest / N);
-        let monthlyPrincipalPaid = monthlyEMI - monthlyInterest;
+        const calc = computeScheduleData(P, annualRate, N);
+        lastCalculatedEMI = calc.monthlyEMI;
+        lastCalculatedFinalEMI = calc.finalEMI;
 
         // Update Summary
-        updateEMIFields(monthlyEMI);
+        updateEMIFields(calc.monthlyEMI, calc.finalEMI);
         document.getElementById('borrowerNameShow').textContent = borrowerName;
         document.getElementById('loanDateShow').textContent = formatDate(baseDate);
         document.getElementById('tenureShow').textContent = N + (N === 1 ? " महीना" : " महीने");
         document.getElementById('principalShow').textContent = formatINR(P);
-        document.getElementById('totalInterest').textContent = formatINR(totalInterest);
-        document.getElementById('totalPayment').textContent = formatINR(totalAmount);
+        document.getElementById('totalInterest').textContent = formatINR(calc.totalInterest);
+        document.getElementById('totalPayment').textContent = formatINR(calc.totalAmount);
 
         // Push history state for mobile back button support
         if (!isSummaryOpen) {
@@ -1055,12 +1100,9 @@
         let tbody = document.getElementById('scheduleBody');
         tbody.innerHTML = "";
 
-        let remainingLoan = Math.round(P);
-
-        for (let i = 1; i <= N; i++) {
-            let currentInterest = monthlyInterest;
-            let currentPrincipal = monthlyPrincipalPaid;
-            let currentEMI = monthlyEMI;
+        for (let idx = 0; idx < calc.rows.length; idx++) {
+            const item = calc.rows[idx];
+            const i = item.index;
 
             // Calculate installment date
             let kistDate = new Date(startYear, startMonth + i, startDay);
@@ -1068,23 +1110,14 @@
                 kistDate = new Date(startYear, startMonth + i + 1, 0);
             }
 
-            // Adjust final installment so remaining balance becomes exact 0
-            if (i === N || remainingLoan <= currentPrincipal) {
-                currentPrincipal = remainingLoan;
-                currentEMI = currentPrincipal + currentInterest;
-                remainingLoan = 0;
-            } else {
-                remainingLoan = remainingLoan - currentPrincipal;
-            }
-
             let row = `
                 <tr>
                     <td><strong>${i}</strong></td>
                     <td>${formatDate(kistDate)}</td>
-                    <td><strong>${formatINR(currentEMI)}</strong></td>
-                    <td style="color: #dc2626;">${formatINR(currentInterest)}</td>
-                    <td style="color: #16a34a; font-weight: 600;">${formatINR(currentPrincipal)}</td>
-                    <td>${formatINR(remainingLoan)}</td>
+                    <td><strong>${formatINR(item.emi)}</strong></td>
+                    <td style="color: #dc2626;">${formatINR(item.interest)}</td>
+                    <td style="color: #16a34a; font-weight: 600;">${formatINR(item.principal)}</td>
+                    <td>${formatINR(item.remaining)}</td>
                     <td class="sign-col"></td>
                 </tr>
             `;
