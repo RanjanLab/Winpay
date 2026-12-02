@@ -2,12 +2,9 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Udhar Khata - Digital Ledger</title>
   <meta name="theme-color" content="#1d4ed8">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
     :root {
       --primary: #1d4ed8;
@@ -22,7 +19,6 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --kb-offset: 0px;
     }
 
     * {
@@ -30,34 +26,27 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      min-height: 100%;
+      padding: 0 0 92px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.45;
-      overscroll-behavior-y: none;
     }
 
     .hide {
       display: none !important;
     }
 
-    /* Full-Screen Mobile App Shell */
     .app-shell {
-      width: 100%;
       max-width: 520px;
       margin: 0 auto;
-      min-height: 100dvh;
-      background: var(--bg);
+      min-height: 100vh;
       position: relative;
-      display: flex;
-      flex-direction: column;
     }
 
-    /* Top Install Banner */
+    /* Install Banner */
     .install-banner {
       background: linear-gradient(90deg, var(--primary-dark), var(--primary));
       color: #fff;
@@ -69,8 +58,6 @@
       font-size: 13px;
       font-weight: 500;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
-      z-index: 40;
-      flex-shrink: 0;
     }
 
     .install-btn {
@@ -85,156 +72,32 @@
       white-space: nowrap;
     }
 
-    /* Open-Time Install Pop-up Banner */
-    .popup-banner-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      z-index: 75;
+    /* Auth Card */
+    .auth-wrapper {
+      min-height: 100vh;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: center;
-      padding: 14px;
-      animation: bannerFadeIn 0.22s ease;
+      padding: 18px;
     }
 
-    .popup-banner-card {
+    .auth-card {
       width: 100%;
-      max-width: 492px;
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #ffffff;
-      border-radius: 20px;
-      padding: 14px 16px;
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      animation: bannerSlideDown 0.25s ease;
-    }
-
-    .popup-banner-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .popup-banner-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .popup-banner-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .popup-banner-sub {
-      margin: 2px 0 0 0;
-      font-size: 12px;
-      color: #dbeafe;
-      line-height: 1.35;
-    }
-
-    .popup-banner-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .popup-install-btn {
-      background: #ffffff;
-      color: var(--primary-dark);
-      border: none;
-      border-radius: 11px;
-      padding: 8px 13px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
-    }
-
-    .popup-close-btn {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      font-size: 17px;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    @keyframes bannerFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes bannerSlideDown {
-      from { transform: translateY(-18px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    /* Full-Screen Auth Screens - Fixed in Viewport Without Page Scroll or Clipping */
-    .auth-screen {
-      flex: 1;
-      height: calc(100dvh - var(--kb-offset));
-      min-height: calc(100dvh - var(--kb-offset));
-      max-height: calc(100dvh - var(--kb-offset));
       background: var(--card);
-      padding: 20px 20px calc(18px + env(safe-area-inset-bottom, 0px)) 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      overscroll-behavior: none;
-    }
-
-    .auth-top-group {
-      width: 100%;
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      overflow-y: auto;
-    }
-
-    .auth-bottom-group {
-      width: 100%;
-      padding-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex-shrink: 0;
+      border-radius: 22px;
+      padding: 26px 20px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
     }
 
     .brand-box {
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 22px;
     }
 
     .brand-icon {
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       border-radius: 16px;
       background: var(--primary-light);
       color: var(--primary);
@@ -264,39 +127,14 @@
       padding: 10px 12px;
       border-radius: 12px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       margin-bottom: 14px;
       text-align: center;
     }
 
-    .mobile-pill {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--primary-light);
-      border: 1px solid #bfdbfe;
-      color: var(--primary-dark);
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--primary);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 6px;
-      text-decoration: underline;
-    }
-
     .field-label {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.4px;
@@ -308,35 +146,42 @@
       width: 100%;
       padding: 12px 14px;
       border: 1.5px solid #cbd5e1;
-      border-radius: 13px;
-      font-size: 16px;
+      border-radius: 12px;
+      font-size: 15px;
       color: var(--text);
       background: #fff;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       outline: none;
       transition: border-color 0.2s;
-    }
-
-    .auth-screen .input-control:last-child {
-      margin-bottom: 0;
     }
 
     .input-control:focus {
       border-color: var(--primary);
     }
 
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .input-row .input-control {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
     .otp-box {
       background: #f8fafc !important;
       text-align: center;
       font-weight: 800;
-      font-size: 21px;
-      letter-spacing: 8px;
+      font-size: 18px;
+      letter-spacing: 6px;
       color: var(--success) !important;
     }
 
-    .reg-box {
-      margin-top: 6px;
-      padding-top: 12px;
+    .reg-divider {
+      margin-top: 16px;
+      padding-top: 16px;
       border-top: 1.5px dashed #cbd5e1;
     }
 
@@ -345,17 +190,17 @@
       font-weight: 600;
       color: var(--primary-dark);
       background: var(--primary-light);
-      padding: 9px 12px;
-      border-radius: 11px;
-      margin: 0 0 10px 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin: 0 0 12px 0;
     }
 
     .btn {
       width: 100%;
       border: none;
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 15.5px;
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 15px;
       font-weight: 700;
       color: #fff;
       cursor: pointer;
@@ -375,6 +220,15 @@
       box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25);
     }
 
+    .btn-otp {
+      width: auto;
+      padding: 0 16px;
+      font-size: 13px;
+      border-radius: 12px;
+      background: var(--primary-dark);
+      white-space: nowrap;
+    }
+
     .btn-success {
       background: var(--success);
       box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
@@ -385,20 +239,7 @@
       box-shadow: 0 6px 16px rgba(220, 38, 38, 0.22);
     }
 
-    /* Dashboard Page - Clean Page Scroll with Sticky Top & Fixed Bottom Bar */
-    #dashboardPage {
-      flex: 1;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-    }
-
-    .dashboard-fixed-top {
-      background: var(--bg);
-      z-index: 20;
-    }
-
+    /* Dashboard Header & Due Card */
     .top-header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
@@ -481,14 +322,10 @@
 
     /* Section Header */
     .section-bar {
-      padding: 16px 18px 10px 18px;
+      padding: 20px 18px 10px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: sticky;
-      top: 0;
-      background: var(--bg);
-      z-index: 15;
     }
 
     .section-title {
@@ -512,12 +349,6 @@
       gap: 6px;
     }
 
-    /* Entries Area */
-    .entries-scroll-area {
-      flex: 1;
-      padding-bottom: 16px;
-    }
-
     /* Entry Cards */
     .entries-list {
       padding: 0 16px;
@@ -534,7 +365,7 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
     }
 
@@ -550,10 +381,18 @@
       flex-wrap: wrap;
     }
 
+    .entry-desc {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
     .badge {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       letter-spacing: 0.3px;
     }
@@ -568,16 +407,8 @@
       color: var(--success);
     }
 
-    .entry-desc {
-      margin: 6px 0 4px 0;
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--text);
-      word-break: break-word;
-    }
-
     .entry-date {
-      margin: 0;
+      margin: 5px 0 0 0;
       font-size: 11.5px;
       color: var(--muted);
       font-weight: 500;
@@ -623,15 +454,15 @@
       border: 1px dashed #cbd5e1;
     }
 
-    /* Fixed Bottom Action Bar: Add Udhar (Left) & Paid (Right) */
+    /* Bottom Action Bar */
     .bottom-bar {
       position: fixed;
+      bottom: 0;
       left: 0;
       right: 0;
-      bottom: 0;
       background: var(--card);
       border-top: 1px solid var(--border);
-      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) 14px;
+      padding: 10px 14px;
       box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
       z-index: 30;
     }
@@ -644,13 +475,7 @@
       gap: 10px;
     }
 
-    /* Fresh New Page: All Entries (Udhar + Paid) */
-    #allUdharPage {
-      flex: 1;
-      min-height: 100dvh;
-      padding-bottom: 24px;
-    }
-
+    /* Fresh New Page: All Udhar */
     .subpage-header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
@@ -689,7 +514,7 @@
       color: #bfdbfe;
     }
 
-    /* Modal (Keyboard-Safe Above Virtual Keyboard) */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -699,8 +524,6 @@
       align-items: flex-end;
       justify-content: center;
       padding: 14px;
-      padding-bottom: calc(14px + var(--kb-offset));
-      overflow-y: auto;
     }
 
     .modal-card {
@@ -710,22 +533,13 @@
       border-radius: 22px;
       padding: 20px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-      max-height: calc(100dvh - var(--kb-offset) - 28px);
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      margin: auto 0;
-    }
-
-    .modal-card .input-control {
-      margin-bottom: 12px;
-      padding: 11px 14px;
     }
 
     .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .modal-title {
@@ -749,7 +563,7 @@
     .loader-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.85);
       z-index: 60;
       display: flex;
       flex-direction: column;
@@ -781,102 +595,82 @@
 <body>
 
   <div class="app-shell">
-    <!-- Top Install Banner -->
+    <!-- PWA Install Banner -->
     <div id="installBanner" class="install-banner hide">
       <span>App ko phone ki home screen par install karein</span>
       <button id="installBtn" class="install-btn">Install</button>
     </div>
 
-    <!-- PAGE 1: LOGIN PAGE -->
-    <div id="loginPage" class="auth-screen">
-      <div class="auth-top-group">
+    <!-- AUTH SECTION -->
+    <div id="authSection" class="auth-wrapper">
+      <div class="auth-card">
         <div class="brand-box">
           <div class="brand-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
             </svg>
           </div>
           <h1 class="brand-title">Udhar Khata</h1>
-          <p class="brand-sub">Apna mobile number dalkar aage badhein</p>
+          <p class="brand-sub">Mobile number se login ya register karein</p>
         </div>
 
         <div id="authToast" class="status-toast hide"></div>
 
         <label class="field-label">Mobile Number</label>
-        <input type="tel" id="authMobile" maxlength="10" placeholder="10-digit mobile number" class="input-control">
-      </div>
-
-      <div class="auth-bottom-group">
-        <button onclick="generateAutoOtp()" id="getOtpBtn" class="btn btn-primary">Get OTP</button>
-      </div>
-    </div>
-
-    <!-- PAGE 2: OTP & CONDITIONAL REGISTRATION PAGE -->
-    <div id="otpPage" class="auth-screen hide">
-      <div class="auth-top-group">
-        <div class="brand-box" style="margin-bottom: 14px;">
-          <h1 class="brand-title" style="font-size: 22px;">OTP Verification</h1>
-          <p class="brand-sub">OTP automatic fill ho gaya hai</p>
+        <div class="input-row">
+          <input type="tel" id="authMobile" maxlength="10" placeholder="10-digit mobile number" class="input-control" oninput="resetAuthFlow()">
+          <button onclick="generateAutoOtp()" id="getOtpBtn" class="btn btn-otp">Get OTP</button>
         </div>
 
-        <div class="mobile-pill">
-          <span id="otpMobileDisplay">+91 XXXXXXXXXX</span>
-          <button type="button" onclick="backToLoginPage()" class="link-btn">Badlein</button>
-        </div>
-
-        <label class="field-label">OTP Code</label>
+        <label class="field-label">Auto-Filled OTP</label>
         <input type="text" id="authOtp" readonly placeholder="----" class="input-control otp-box">
 
-        <div id="registerSection" class="reg-box hide">
+        <button onclick="verifyOtpAndProceed()" id="verifyOtpBtn" class="btn btn-primary">Verify OTP</button>
+
+        <div id="registerSection" class="reg-divider hide">
           <p class="reg-hint">Yeh number registered nahi hai. Apna naam dalkar register karein:</p>
           <label class="field-label">Poora Naam (Full Name)</label>
-          <input type="text" id="regName" placeholder="Apna naam likhein" class="input-control" style="margin-bottom: 0;">
+          <input type="text" id="regName" placeholder="Apna naam likhein" class="input-control">
+          <button onclick="handleRegister()" class="btn btn-success">Register</button>
         </div>
-      </div>
-
-      <div class="auth-bottom-group">
-        <button onclick="verifyOtpAndProceed()" id="loginBtn" class="btn btn-primary">Login</button>
-        <button onclick="handleRegister()" id="registerBtn" class="btn btn-success hide">Register</button>
       </div>
     </div>
 
     <!-- MAIN DASHBOARD PAGE -->
     <div id="dashboardPage" class="hide">
-      <div class="dashboard-fixed-top">
-        <header class="top-header">
-          <div>
-            <p class="greet-small">Namaste,</p>
-            <h2 id="userNameDisplay" class="user-name">User</h2>
-          </div>
-          <button onclick="logout()" class="logout-btn" title="Logout">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-          </button>
-        </header>
+      <header class="top-header">
+        <div>
+          <p class="greet-small">Namaste,</p>
+          <h2 id="userNameDisplay" class="user-name">User</h2>
+        </div>
+        <button onclick="logout()" class="logout-btn" title="Logout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+      </header>
 
-        <!-- Total Due Card -->
-        <div class="due-card-wrap">
-          <div class="due-card">
-            <div>
-              <p class="due-label">Total Due (कुल बाकी)</p>
-              <h1 id="totalDueAmount" class="due-amount">₹ 0</h1>
-            </div>
-            <div class="due-icon-badge">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
-                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
-                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
-              </svg>
-            </div>
+      <!-- Header ke niche Top me Total Due -->
+      <div class="due-card-wrap">
+        <div class="due-card">
+          <div>
+            <p class="due-label">Total Due (Kul Baki)</p>
+            <h1 id="totalDueAmount" class="due-amount">₹ 0</h1>
+          </div>
+          <div class="due-icon-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+            </svg>
           </div>
         </div>
       </div>
 
-      <!-- Sticky Section Header -->
+      <!-- All Entries + Show All -->
       <div class="section-bar">
         <h3 class="section-title">All Entries</h3>
         <button onclick="openAllUdharPage()" class="show-all-btn">
@@ -888,12 +682,9 @@
         </button>
       </div>
 
-      <!-- All Entries -->
-      <div class="entries-scroll-area">
-        <div id="entriesContainer" class="entries-list"></div>
-      </div>
+      <div id="entriesContainer" class="entries-list"></div>
 
-      <!-- Fixed Bottom Action Bar: Add Udhar (Left) & Paid (Right) -->
+      <!-- Bottom Fixed Bar: Add Udhar (Left) & Paid (Right) -->
       <div class="bottom-bar">
         <div class="bottom-bar-inner">
           <button onclick="openModal('UDHAR')" class="btn btn-danger">
@@ -916,7 +707,7 @@
       </div>
     </div>
 
-    <!-- FRESH NEW PAGE: ALL ENTRIES (UDHAR + PAID) -->
+    <!-- FRESH NEW PAGE: ALL UDHAR -->
     <div id="allUdharPage" class="hide">
       <div class="subpage-header">
         <button onclick="closeAllUdharPage()" class="back-btn" title="Back">
@@ -926,8 +717,8 @@
           </svg>
         </button>
         <div>
-          <h2 class="subpage-title">All Entries</h2>
-          <p class="subpage-sub">Udhar aur Paid sabhi entries (India Time)</p>
+          <h2 class="subpage-title">All Udhar</h2>
+          <p class="subpage-sub">Poora udhar record (Latest Upar)</p>
         </div>
       </div>
 
@@ -935,29 +726,7 @@
     </div>
   </div>
 
-  <!-- OPEN-TIME INSTALL POP-UP BANNER -->
-  <div id="installPopupBanner" class="popup-banner-overlay hide">
-    <div class="popup-banner-card">
-      <div class="popup-banner-left">
-        <div class="popup-banner-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-        </div>
-        <div>
-          <p class="popup-banner-title">Udhar Khata App</p>
-          <p id="popupBannerSub" class="popup-banner-sub">Phone ki home screen par install karein</p>
-        </div>
-      </div>
-      <div class="popup-banner-actions">
-        <button type="button" id="popupBannerInstallBtn" class="popup-install-btn">Install</button>
-        <button type="button" onclick="closeInstallPopupBanner()" class="popup-close-btn" title="Close">&times;</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TRANSACTION MODAL (Customer/Party field removed) -->
+  <!-- TRANSACTION MODAL -->
   <div id="txModal" class="modal-backdrop hide">
     <div class="modal-card">
       <div class="modal-head">
@@ -985,260 +754,81 @@
 
   <script>
     // APNA DEPLOYED GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN
-    const API_URL = "https://script.google.com/macros/s/AKfycbyqvkBmdZ0J_7VdzVoPYcrJU5dODNPFZf2DiWfkNkGiwLpBUmN3NRx2d-VFO2FkwNNKRA/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbz7m_E4jsEqOUMYUYyPc87EHrZMMF6J33noPCR9Rul8EDnr-K3ZMKYvV6aGDUQkWhisJA/exec";
 
     let currentUser = JSON.parse(localStorage.getItem('udhar_user')) || null;
     let allTransactions = [];
 
-    // Keyboard height adjustment via visualViewport so auth screens, modal & buttons never hide behind keyboard
-    (function setupKeyboardGuard() {
-      function updateKeyboardOffset() {
-        if (!window.visualViewport) return;
-        const vv = window.visualViewport;
-        const offset = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
-        document.documentElement.style.setProperty('--kb-offset', offset + 'px');
-
-        const authScreens = document.querySelectorAll('.auth-screen:not(.hide)');
-        authScreens.forEach(screen => {
-          screen.scrollTop = 0;
-        });
-
-        const modalEl = document.getElementById('txModal');
-        if (modalEl && !modalEl.classList.contains('hide') && offset > 0 && document.activeElement) {
-          setTimeout(() => {
-            try {
-              document.activeElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            } catch (e) {}
-          }, 60);
-        }
-      }
-
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', updateKeyboardOffset);
-        window.visualViewport.addEventListener('scroll', updateKeyboardOffset);
-      }
-      window.addEventListener('resize', updateKeyboardOffset);
-    })();
-
-    // Mobile Back Button / Gesture Navigation Support
-    let ignoreNextPopState = false;
-    (function setupBackNavigation() {
-      history.replaceState({ view: 'root' }, '', location.href);
-
-      window.addEventListener('popstate', () => {
-        if (ignoreNextPopState) {
-          ignoreNextPopState = false;
-          return;
-        }
-
-        const txModal = document.getElementById('txModal');
-        if (txModal && !txModal.classList.contains('hide')) {
-          closeModal(true);
-          return;
-        }
-
-        const allUdharPage = document.getElementById('allUdharPage');
-        if (allUdharPage && !allUdharPage.classList.contains('hide')) {
-          closeAllUdharPage(true);
-          return;
-        }
-
-        const otpPage = document.getElementById('otpPage');
-        if (otpPage && !otpPage.classList.contains('hide')) {
-          backToLoginPage(true);
-          return;
-        }
-      });
-    })();
-
-    function pushNavState(viewName) {
-      try {
-        history.pushState({ view: viewName }, '', location.href);
-      } catch (e) {}
-    }
-
-    // Single-file PWA Manifest & Service Worker (PNG Icon + SW Registration)
     (function setupPWA() {
-      function createPngIconDataUrl(size) {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        const r = Math.round(size * 0.22);
-
-        ctx.fillStyle = '#1d4ed8';
-        ctx.beginPath();
-        ctx.roundRect(0, 0, size, size, r);
-        ctx.fill();
-
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = Math.max(4, Math.round(size * 0.06));
-        ctx.lineJoin = 'round';
-        ctx.lineCap = 'round';
-
-        const pad = Math.round(size * 0.27);
-        const w = size - pad * 2;
-        const h = size - pad * 2;
-        ctx.strokeRect(pad, pad, w, h);
-
-        ctx.beginPath();
-        ctx.moveTo(pad + Math.round(w * 0.2), pad + Math.round(h * 0.35));
-        ctx.lineTo(pad + Math.round(w * 0.8), pad + Math.round(h * 0.35));
-        ctx.moveTo(pad + Math.round(w * 0.2), pad + Math.round(h * 0.62));
-        ctx.lineTo(pad + Math.round(w * 0.65), pad + Math.round(h * 0.62));
-        ctx.stroke();
-
-        return canvas.toDataURL('image/png');
-      }
-
-      const icon192 = createPngIconDataUrl(192);
-      const icon512 = createPngIconDataUrl(512);
-
-      const appleLink = document.createElement('link');
-      appleLink.rel = 'apple-touch-icon';
-      appleLink.href = icon192;
-      document.head.appendChild(appleLink);
-
       const manifest = {
         name: "Udhar Khata Book",
         short_name: "UdharKhata",
-        id: "./",
         start_url: "./",
-        scope: "./",
         display: "standalone",
         background_color: "#f1f5f9",
         theme_color: "#1d4ed8",
-        icons: [
-          {
-            src: icon192,
-            sizes: "192x192",
-            type: "image/png",
-            purpose: "any maskable"
-          },
-          {
-            src: icon512,
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "any maskable"
-          }
-        ]
+        icons: [{
+          src: "https://cdn-icons-png.flaticon.com/512/2830/2830284.png",
+          sizes: "512x512",
+          type: "image/png"
+        }]
       };
-
       const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
       const link = document.createElement('link');
       link.rel = 'manifest';
       link.href = URL.createObjectURL(mBlob);
       document.head.appendChild(link);
 
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        const swCode = `
-          const CACHE_NAME = 'udhar-khata-cache-v6';
-          self.addEventListener('install', (event) => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(
-              caches.keys().then((keys) =>
-                Promise.all(keys.map((k) => caches.delete(k)))
-              ).then(() => self.clients.claim())
-            );
-          });
-          self.addEventListener('fetch', (event) => {
-            if (event.request.method !== 'GET') return;
-            event.respondWith(
-              fetch(event.request, { cache: 'no-store' })
-                .catch(() => caches.match(event.request).then((cached) => cached || new Response('Offline', { status: 503 })))
-            );
+      if ('serviceWorker' in navigator) {
+        const sw = `
+          self.addEventListener('install', () => self.skipWaiting());
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => new Response("Offline")));
           });
         `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl, { scope: './' })
-          .then((reg) => {
-            window.__swRegistered = Boolean(reg);
-            reg.update().catch(() => {});
-          })
-          .catch(() => {
-            window.__swRegistered = false;
-          });
+        const swBlob = new Blob([sw], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
       }
     })();
 
-    let deferredPrompt = null;
-    let popupBannerShown = false;
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
-    function showInstallPopupBanner(forceShow = false) {
-      if (isStandalone) return;
-      if (!forceShow && popupBannerShown) return;
-      popupBannerShown = true;
-      document.getElementById('installPopupBanner').classList.remove('hide');
-    }
-
-    function closeInstallPopupBanner() {
-      document.getElementById('installPopupBanner').classList.add('hide');
-    }
-
-    async function handleInstallClick() {
-      const sub = document.getElementById('popupBannerSub');
-      const installBtnEl = document.getElementById('popupBannerInstallBtn');
-
-      if (deferredPrompt) {
-        installBtnEl.disabled = true;
-        installBtnEl.textContent = "Installing...";
-        try {
-          deferredPrompt.prompt();
-          const { outcome } = await deferredPrompt.userChoice;
-          if (outcome === 'accepted') {
-            document.getElementById('installBanner').classList.add('hide');
-            closeInstallPopupBanner();
-          } else {
-            sub.textContent = 'Install cancel hua. Dobara try karne ke liye Install dabayein.';
-          }
-        } catch (err) {
-          sub.textContent = 'Browser menu (⋮) > "Install app" ya "Add to Home screen" dabayein.';
-        } finally {
-          deferredPrompt = null;
-          installBtnEl.disabled = false;
-          installBtnEl.textContent = "Install";
-        }
-        return;
-      }
-
-      if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-        sub.textContent = 'Direct install ke liye page ko HTTPS URL (jaise GitHub Pages) par open karein.';
-        return;
-      }
-
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-      if (isIOS) {
-        sub.textContent = 'Safari me Share (↑) icon dabayein aur "Add to Home Screen" chunein.';
-      } else {
-        sub.textContent = 'Browser ke top-right menu (⋮) par tap karein aur "Install app" ya "Add to Home screen" chunein.';
-      }
-    }
-
+    let deferredPrompt;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
       document.getElementById('installBanner').classList.remove('hide');
-      showInstallPopupBanner(true);
     });
 
-    window.addEventListener('appinstalled', () => {
-      document.getElementById('installBanner').classList.add('hide');
-      closeInstallPopupBanner();
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installBanner').classList.add('hide');
+      }
       deferredPrompt = null;
     });
 
-    document.getElementById('installBtn').addEventListener('click', () => {
-      showInstallPopupBanner(true);
-      handleInstallClick();
-    });
+    function formatIST(dateVal) {
+      if (!dateVal) {
+        return new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        }).format(new Date());
+      }
 
-    document.getElementById('popupBannerInstallBtn').addEventListener('click', handleInstallClick);
+      const str = String(dateVal).trim();
+      if (/^\d{2}\s[A-Za-z]{3}\s\d{4}/.test(str)) {
+        return str;
+      }
 
-    function formatISTDateObj(dateObj) {
+      const parsed = new Date(str);
+      if (isNaN(parsed.getTime())) return str;
+
       return new Intl.DateTimeFormat('en-IN', {
         timeZone: 'Asia/Kolkata',
         day: '2-digit',
@@ -1247,52 +837,7 @@
         hour: '2-digit',
         minute: '2-digit',
         hour12: true
-      }).format(dateObj);
-    }
-
-    function parseDateSafe(dateVal) {
-      if (!dateVal) return new Date();
-      if (dateVal instanceof Date) return isNaN(dateVal.getTime()) ? new Date() : dateVal;
-
-      const str = String(dateVal).trim();
-      if (!str) return new Date();
-
-      const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(AM|PM))?)?$/i);
-      if (dmyMatch) {
-        const day = Number(dmyMatch[1]);
-        const month = Number(dmyMatch[2]) - 1;
-        const year = Number(dmyMatch[3]);
-        let hours = dmyMatch[4] !== undefined ? Number(dmyMatch[4]) : 0;
-        const minutes = dmyMatch[5] !== undefined ? Number(dmyMatch[5]) : 0;
-        const seconds = dmyMatch[6] !== undefined ? Number(dmyMatch[6]) : 0;
-        const period = dmyMatch[7] ? dmyMatch[7].toUpperCase() : '';
-
-        if (period === 'PM' && hours < 12) hours += 12;
-        if (period === 'AM' && hours === 12) hours = 0;
-
-        const istIso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}+05:30`;
-        const d = new Date(istIso);
-        if (!isNaN(d.getTime())) return d;
-      }
-
-      if (/^\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(str)) {
-        const normalized = str.replace(' ', 'T') + '+05:30';
-        const d = new Date(normalized);
-        if (!isNaN(d.getTime())) return d;
-      }
-
-      const parsed = new Date(str);
-      if (!isNaN(parsed.getTime())) return parsed;
-
-      return str;
-    }
-
-    function formatIST(dateVal) {
-      const parsed = parseDateSafe(dateVal);
-      if (parsed instanceof Date) {
-        return formatISTDateObj(parsed);
-      }
-      return String(parsed);
+      }).format(parsed);
     }
 
     function formatINR(num) {
@@ -1308,98 +853,25 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Normalize item fields safely even if API response fields are shifted
-    function normalizeTxItem(item) {
-      const rawType = String((item && item.type) || '').trim().toUpperCase();
-      let type = 'UDHAR';
-      let amount = Number((item && item.amount) || 0);
-      let description = item && item.description !== undefined ? String(item.description) : '';
-      let balanceAfter = item && item.balanceAfter !== undefined ? item.balanceAfter : 0;
-
-      if (rawType === 'PAID' || rawType === 'UDHAR') {
-        type = rawType;
-      } else if (!isNaN(Number(rawType)) && rawType !== '') {
-        amount = Number(rawType);
-        const descUpper = description.trim().toUpperCase();
-        if (descUpper === 'PAID' || descUpper === 'UDHAR') {
-          type = descUpper;
-          description = item && item.amount !== undefined && isNaN(Number(item.amount))
-            ? String(item.amount)
-            : (type === 'UDHAR' ? 'Udhar Entry' : 'Payment Received');
-        }
-      }
-
-      return {
-        ...item,
-        type,
-        amount,
-        description,
-        balanceAfter,
-        date: item && item.date
-      };
-    }
-
-    // Ensure ANY entry (UDHAR or PAID) always appears at the very top
-    function sortEntriesLatestFirst(list) {
-      const arr = Array.isArray(list) ? list.map(normalizeTxItem) : [];
-      return arr
-        .map((item, idx) => ({ item, idx }))
-        .sort((a, b) => {
-          const idA = Number(String((a.item && (a.item.txId || a.item.id)) || '').replace(/\D/g, ''));
-          const idB = Number(String((b.item && (b.item.txId || b.item.id)) || '').replace(/\D/g, ''));
-          if (!isNaN(idA) && !isNaN(idB) && idA !== idB) {
-            return idB - idA;
-          }
-
-          const dA = a.item && a.item.date ? parseDateSafe(a.item.date) : null;
-          const dB = b.item && b.item.date ? parseDateSafe(b.item.date) : null;
-          const tA = dA instanceof Date ? dA.getTime() : NaN;
-          const tB = dB instanceof Date ? dB.getTime() : NaN;
-          if (!isNaN(tA) && !isNaN(tB) && tA !== tB) {
-            return tB - tA;
-          }
-
-          return b.idx - a.idx;
-        })
-        .map(entry => entry.item);
-    }
-
     window.onload = () => {
-      window.scrollTo(0, 0);
       if (currentUser) showDashboard();
-      if (!isStandalone) {
-        setTimeout(() => {
-          showInstallPopupBanner(false);
-        }, 350);
-      }
     };
 
     function showLoader(show) {
       document.getElementById('loadingOverlay').classList.toggle('hide', !show);
     }
 
-    function backToLoginPage(fromPopState = false) {
-      if (!fromPopState && history.state && history.state.view === 'otp') {
-        ignoreNextPopState = true;
-        history.back();
-      }
-      window.scrollTo(0, 0);
-      document.getElementById('otpPage').classList.add('hide');
-      document.getElementById('loginPage').classList.remove('hide');
-      document.getElementById('loginPage').scrollTop = 0;
+    function resetAuthFlow() {
       document.getElementById('authOtp').value = '';
-      document.getElementById('regName').value = '';
       document.getElementById('registerSection').classList.add('hide');
-      document.getElementById('registerBtn').classList.add('hide');
-      document.getElementById('loginBtn').classList.remove('hide');
+      document.getElementById('verifyOtpBtn').classList.remove('hide');
+      document.getElementById('regName').value = '';
     }
 
     async function callApi(payload) {
-      const urlWithBust = `${API_URL}${API_URL.includes('?') ? '&' : '?'}_t=${Date.now()}`;
-      const res = await fetch(urlWithBust, {
+      const res = await fetch(API_URL, {
         method: 'POST',
-        cache: 'no-store',
-        body: JSON.stringify({ ...payload, _ts: Date.now() })
+        body: JSON.stringify(payload)
       });
       return await res.json();
     }
@@ -1409,22 +881,15 @@
       if (!/^\d{10}$/.test(mobile)) return alert("Sahi 10-digit mobile number dalein");
 
       document.getElementById('authToast').classList.add('hide');
+      document.getElementById('registerSection').classList.add('hide');
+      document.getElementById('verifyOtpBtn').classList.remove('hide');
 
       showLoader(true);
       const res = await callApi({ action: 'send_otp', mobile });
       showLoader(false);
 
       if (res.status === 'success') {
-        window.scrollTo(0, 0);
-        document.getElementById('loginPage').classList.add('hide');
-        document.getElementById('otpPage').classList.remove('hide');
-        document.getElementById('otpPage').scrollTop = 0;
-        pushNavState('otp');
-        document.getElementById('otpMobileDisplay').textContent = "+91 " + mobile;
         document.getElementById('authOtp').value = res.otp;
-        document.getElementById('registerSection').classList.add('hide');
-        document.getElementById('registerBtn').classList.add('hide');
-        document.getElementById('loginBtn').classList.remove('hide');
       } else {
         alert(res.message);
       }
@@ -1434,7 +899,7 @@
       const mobile = document.getElementById('authMobile').value.trim();
       const otp = document.getElementById('authOtp').value.trim();
       if (!/^\d{10}$/.test(mobile) || !otp) {
-        return alert("OTP missing hai, kripya dobara Get OTP karein");
+        return alert("Pehle Mobile Number dalein aur Get OTP par click karein");
       }
 
       showLoader(true);
@@ -1447,9 +912,8 @@
           localStorage.setItem('udhar_user', JSON.stringify(currentUser));
           showDashboard();
         } else {
-          document.getElementById('loginBtn').classList.add('hide');
+          document.getElementById('verifyOtpBtn').classList.add('hide');
           document.getElementById('registerSection').classList.remove('hide');
-          document.getElementById('registerBtn').classList.remove('hide');
           document.getElementById('regName').focus();
         }
       } else {
@@ -1467,9 +931,13 @@
       showLoader(false);
 
       if (res.status === 'success') {
-        backToLoginPage();
+        document.getElementById('registerSection').classList.add('hide');
+        document.getElementById('verifyOtpBtn').classList.remove('hide');
+        document.getElementById('authOtp').value = '';
+        document.getElementById('regName').value = '';
+
         const toast = document.getElementById('authToast');
-        toast.textContent = "Registration Success! Ab Login karne ke liye Get OTP par click karein.";
+        toast.textContent = "Registration ho gaya! Ab Get OTP par click karke Login karein.";
         toast.classList.remove('hide');
       } else {
         alert(res.message);
@@ -1482,8 +950,7 @@
     }
 
     async function showDashboard() {
-      document.getElementById('loginPage').classList.add('hide');
-      document.getElementById('otpPage').classList.add('hide');
+      document.getElementById('authSection').classList.add('hide');
       document.getElementById('allUdharPage').classList.add('hide');
       document.getElementById('dashboardPage').classList.remove('hide');
       document.getElementById('userNameDisplay').textContent = currentUser.name;
@@ -1496,40 +963,37 @@
       showLoader(false);
 
       if (res.status === 'success') {
-        allTransactions = sortEntriesLatestFirst(res.transactions || []);
+        allTransactions = res.transactions || [];
         document.getElementById('totalDueAmount').textContent = formatINR(res.totalDue);
         renderEntries(allTransactions, 'entriesContainer');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         alert(res.message || "Data load nahi ho paya");
       }
     }
 
     function renderEntries(list, containerId) {
-      const sortedList = sortEntriesLatestFirst(list);
       const container = document.getElementById(containerId);
-      if (!sortedList || sortedList.length === 0) {
+      if (!list || list.length === 0) {
         container.innerHTML = `<div class="empty-state">Abhi koi entry nahi hai</div>`;
         return;
       }
 
-      container.innerHTML = sortedList.map(raw => {
-        const item = normalizeTxItem(raw);
+      container.innerHTML = list.map(item => {
         const isUdhar = item.type === 'UDHAR';
         return `
           <div class="entry-card">
             <div class="entry-left">
               <div class="entry-top-row">
+                <p class="entry-desc">${escapeHtml(item.description || 'Entry')}</p>
                 <span class="badge ${isUdhar ? 'badge-udhar' : 'badge-paid'}">${escapeHtml(item.type)}</span>
               </div>
-              <p class="entry-desc">${escapeHtml(item.description || (isUdhar ? 'Udhar Entry' : 'Payment Received'))}</p>
               <p class="entry-date">${escapeHtml(formatIST(item.date))}</p>
             </div>
             <div class="entry-right">
               <p class="entry-amt ${isUdhar ? 'amt-udhar' : 'amt-paid'}">
                 ${isUdhar ? '+' : '-'} ${formatINR(item.amount)}
               </p>
-              <span class="entry-bal">Bal: ${formatINR(item.balanceAfter)}</span>
+              <span class="entry-bal">Bal: ${formatINR(item.balance)}</span>
             </div>
           </div>
         `;
@@ -1539,16 +1003,12 @@
     function openAllUdharPage() {
       document.getElementById('dashboardPage').classList.add('hide');
       document.getElementById('allUdharPage').classList.remove('hide');
-      pushNavState('all_entries');
-      renderEntries(allTransactions, 'allUdharContainer');
+      const onlyUdhar = allTransactions.filter(t => t.type === 'UDHAR');
+      renderEntries(onlyUdhar, 'allUdharContainer');
       window.scrollTo(0, 0);
     }
 
-    function closeAllUdharPage(fromPopState = false) {
-      if (!fromPopState && history.state && history.state.view === 'all_entries') {
-        ignoreNextPopState = true;
-        history.back();
-      }
+    function closeAllUdharPage() {
       document.getElementById('allUdharPage').classList.add('hide');
       document.getElementById('dashboardPage').classList.remove('hide');
       window.scrollTo(0, 0);
@@ -1561,19 +1021,10 @@
       const saveBtn = document.getElementById('saveTxBtn');
       saveBtn.className = `btn ${isUdhar ? 'btn-danger' : 'btn-success'}`;
       document.getElementById('txModal').classList.remove('hide');
-      pushNavState('tx_modal');
       document.getElementById('txAmount').focus();
     }
 
-    function closeModal(fromPopState = false) {
-      if (!fromPopState && history.state && history.state.view === 'tx_modal') {
-        ignoreNextPopState = true;
-        history.back();
-      }
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
-      document.documentElement.style.setProperty('--kb-offset', '0px');
+    function closeModal() {
       document.getElementById('txModal').classList.add('hide');
       document.getElementById('txAmount').value = '';
       document.getElementById('txDesc').value = '';
@@ -1593,12 +1044,12 @@
       const res = await callApi({
         action: 'add_transaction',
         userId: currentUser.userId,
-        customerName: currentUser.name || 'Self',
         description,
         type,
         amount
       });
       showLoader(false);
+
       if (res.status === 'success') {
         await loadDashboardData();
       } else {
