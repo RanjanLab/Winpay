@@ -1,1061 +1,1170 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Udhar Khata - Digital Ledger</title>
-  <meta name="theme-color" content="#1d4ed8">
-  <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --primary-light: #eff6ff;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --success: #16a34a;
-      --success-bg: #f0fdf4;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      padding: 0 0 92px 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-
-    .hide {
-      display: none !important;
-    }
-
-    .app-shell {
-      max-width: 520px;
-      margin: 0 auto;
-      min-height: 100vh;
-      position: relative;
-    }
-
-    /* Install Banner */
-    .install-banner {
-      background: linear-gradient(90deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
-    }
-
-    .install-btn {
-      background: #ffffff;
-      color: var(--primary-dark);
-      border: none;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* Auth Card */
-    .auth-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    .auth-card {
-      width: 100%;
-      background: var(--card);
-      border-radius: 22px;
-      padding: 26px 20px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-      border: 1px solid var(--border);
-    }
-
-    .brand-box {
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .brand-icon {
-      width: 58px;
-      height: 58px;
-      border-radius: 16px;
-      background: var(--primary-light);
-      color: var(--primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .brand-sub {
-      margin: 4px 0 0 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .status-toast {
-      background: var(--success-bg);
-      color: var(--success);
-      border: 1px solid #bbf7d0;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 14px;
-      text-align: center;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .input-control {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      font-size: 15px;
-      color: var(--text);
-      background: #fff;
-      margin-bottom: 14px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .input-control:focus {
-      border-color: var(--primary);
-    }
-
-    .input-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .input-row .input-control {
-      margin-bottom: 0;
-      flex: 1;
-    }
-
-    .otp-box {
-      background: #f8fafc !important;
-      text-align: center;
-      font-weight: 800;
-      font-size: 18px;
-      letter-spacing: 6px;
-      color: var(--success) !important;
-    }
-
-    .reg-divider {
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1.5px dashed #cbd5e1;
-    }
-
-    .reg-hint {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--primary-dark);
-      background: var(--primary-light);
-      padding: 8px 12px;
-      border-radius: 10px;
-      margin: 0 0 12px 0;
-    }
-
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 13px;
-      padding: 13px 16px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.12s, opacity 0.2s;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25);
-    }
-
-    .btn-otp {
-      width: auto;
-      padding: 0 16px;
-      font-size: 13px;
-      border-radius: 12px;
-      background: var(--primary-dark);
-      white-space: nowrap;
-    }
-
-    .btn-success {
-      background: var(--success);
-      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.22);
-    }
-
-    /* Dashboard Header & Due Card */
-    .top-header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      padding: 20px 20px 64px 20px;
-      border-bottom-left-radius: 26px;
-      border-bottom-right-radius: 26px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .greet-small {
-      font-size: 12px;
-      color: #bfdbfe;
-      margin: 0;
-    }
-
-    .user-name {
-      font-size: 20px;
-      font-weight: 800;
-      margin: 2px 0 0 0;
-    }
-
-    .logout-btn {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .due-card-wrap {
-      padding: 0 16px;
-      margin-top: -42px;
-    }
-
-    .due-card {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 18px 20px;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .due-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .due-amount {
-      font-size: 30px;
-      font-weight: 900;
-      color: var(--danger);
-      margin: 4px 0 0 0;
-    }
-
-    .due-icon-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: var(--danger-bg);
-      color: var(--danger);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    /* Section Header */
-    .section-bar {
-      padding: 20px 18px 10px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .show-all-btn {
-      background: var(--primary-light);
-      color: var(--primary);
-      border: 1px solid #bfdbfe;
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Entry Cards */
-    .entries-list {
-      padding: 0 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .entry-card {
-      background: var(--card);
-      border-radius: 15px;
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .entry-left {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .entry-top-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .entry-desc {
-      margin: 0;
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .badge {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      letter-spacing: 0.3px;
-    }
-
-    .badge-udhar {
-      background: var(--danger-bg);
-      color: var(--danger);
-    }
-
-    .badge-paid {
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    .entry-date {
-      margin: 5px 0 0 0;
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .entry-right {
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .entry-amt {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .amt-udhar {
-      color: var(--danger);
-    }
-
-    .amt-paid {
-      color: var(--success);
-    }
-
-    .entry-bal {
-      display: inline-block;
-      margin-top: 5px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #334155;
-      background: #f1f5f9;
-      padding: 3px 8px;
-      border-radius: 8px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 16px;
-      color: var(--muted);
-      font-size: 14px;
-      background: var(--card);
-      border-radius: 15px;
-      border: 1px dashed #cbd5e1;
-    }
-
-    /* Bottom Action Bar */
-    .bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      padding: 10px 14px;
-      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
-      z-index: 30;
-    }
-
-    .bottom-bar-inner {
-      max-width: 520px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    /* Fresh New Page: All Udhar */
-    .subpage-header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
-    }
-
-    .back-btn {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: none;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .subpage-title {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-    }
-
-    .subpage-sub {
-      margin: 1px 0 0 0;
-      font-size: 11.5px;
-      color: #bfdbfe;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      z-index: 50;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 14px;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .close-x {
-      background: #f1f5f9;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 18px;
-      color: #475569;
-      cursor: pointer;
-    }
-
-    /* Loader */
-    .loader-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(255, 255, 255, 0.85);
-      z-index: 60;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .spinner {
-      width: 32px;
-      height: 32px;
-      border: 3.5px solid #e2e8f0;
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-      margin-bottom: 8px;
-    }
-
-    .loader-text {
-      font-size: 12px;
-      font-weight: 700;
-      color: #475569;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#1e40af">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="EMI Calculator">
+    <title>EMI Calculator</title>
+    <link id="pwaManifest" rel="manifest" href="">
+    <link id="appleTouchIcon" rel="apple-touch-icon" href="">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans Devanagari", sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 14px 96px;
+            line-height: 1.5;
+            user-select: text;
+            -webkit-user-select: text;
+            min-height: 100dvh;
+        }
+        .container {
+            width: 100%;
+            max-width: 960px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            width: 100%;
+            max-width: 480px;
+            overflow: hidden;
+        }
+        .card-header {
+            background: #ffffff;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            text-align: center;
+        }
+        .card-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.01em;
+        }
+        .card-header p {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .card-body {
+            padding: 20px 24px 24px;
+        }
+        .input-group {
+            margin-bottom: 16px;
+        }
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+        input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #0f172a;
+            background-color: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            user-select: text;
+            -webkit-user-select: text;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+        }
+        input::placeholder {
+            font-size: 13.5px;
+            color: #94a3b8;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .btn {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            touch-action: manipulation;
+        }
+        .btn:active {
+            transform: scale(0.99);
+        }
+        .btn-primary {
+            background-color: #1e40af;
+            color: #ffffff;
+            margin-top: 6px;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-print {
+            background-color: #0f766e;
+            color: #ffffff;
+            margin-top: 16px;
+        }
+        .btn-print:hover {
+            background-color: #115e59;
+        }
+
+        /* Simple Summary Box */
+        .statement-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            width: 100%;
+            max-width: 480px;
+            padding: 22px 24px;
+            display: none;
+        }
+        .summary-header-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .back-icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            color: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+            flex-shrink: 0;
+        }
+        .back-icon-btn:hover {
+            background-color: #e2e8f0;
+            border-color: #cbd5e1;
+        }
+        .back-icon-btn:active {
+            transform: scale(0.96);
+        }
+        .summary-heading {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+        .summary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .summary-row {
+            font-size: 15px;
+            color: #0f172a;
+        }
+        .summary-row strong {
+            font-weight: 700;
+        }
+        .print-only-row {
+            display: none;
+        }
+
+        /* Schedule Table */
+        .table-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            width: 100%;
+            padding: 24px;
+            margin-top: 16px;
+            display: none;
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .table-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+        th, td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+        th:last-child, td:last-child {
+            border-right: none;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        th {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: 0.02em;
+        }
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+        .sign-col {
+            min-width: 130px;
+            height: 36px;
+        }
+
+        /* Custom Alert Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+        .modal-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 22px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        .modal-box p {
+            font-size: 15px;
+            color: #334155;
+            margin-bottom: 18px;
+        }
+
+        /* Bottom PWA Install Banner */
+        .install-banner {
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            max-width: 480px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 950;
+            transform: translateY(140%);
+            opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+        }
+        .install-banner.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .install-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .install-app-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .install-banner-text {
+            min-width: 0;
+        }
+        .install-banner-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .install-banner-sub {
+            font-size: 12px;
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .install-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .btn-install-now {
+            background-color: #1e40af;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-install-now:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-install-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 16px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Bold, Spacious & Non-Clipping Print / PDF Styling */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+            body {
+                background-color: #ffffff;
+                color: #000000;
+                padding: 0;
+                margin: 0;
+                font-size: 13pt;
+                line-height: 1.45;
+                display: block;
+                font-family: "Noto Sans Devanagari", Arial, Helvetica, sans-serif;
+            }
+            .no-print, .modal-overlay, .screen-only-row, .install-banner {
+                display: none !important;
+            }
+            .print-only-row {
+                display: block !important;
+            }
+            .summary-list {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 10px !important;
+                margin-bottom: 14px !important;
+            }
+            .print-order-borrower {
+                order: 1 !important;
+            }
+            .print-order-emi {
+                order: 2 !important;
+            }
+            .print-order-last-emi {
+                order: 3 !important;
+            }
+            .print-order-date {
+                order: 4 !important;
+            }
+            .print-order-tenure {
+                order: 5 !important;
+            }
+            .print-order-principal {
+                order: 6 !important;
+            }
+            .print-order-interest {
+                order: 7 !important;
+            }
+            .print-order-payment {
+                order: 8 !important;
+            }
+            .container {
+                width: 100%;
+                max-width: 100%;
+                display: block;
+            }
+            .statement-card {
+                display: block !important;
+                visibility: visible !important;
+                width: 100%;
+                max-width: 100%;
+                background-color: #ffffff;
+                color: #000000;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                padding: 0;
+                margin-bottom: 14px;
+            }
+            .table-card {
+                display: block !important;
+                visibility: visible !important;
+                width: 100%;
+                background-color: #ffffff;
+                color: #000000;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                padding: 0;
+                margin-top: 28px;
+                margin-bottom: 20px;
+            }
+            .summary-header-bar {
+                margin-bottom: 14px;
+                padding-bottom: 8px;
+                border-bottom: 2px solid #000000;
+            }
+            .summary-heading {
+                color: #000000;
+                font-size: 18pt;
+                font-weight: 800;
+            }
+            .summary-row {
+                color: #000000;
+                font-size: 14.5pt;
+                font-weight: 700;
+                padding: 3px 0;
+            }
+            .summary-row strong {
+                display: inline !important;
+                visibility: visible !important;
+                font-size: 15pt;
+                font-weight: 800;
+                color: #000000;
+                font-family: Arial, Helvetica, sans-serif;
+            }
+            .table-header {
+                margin-bottom: 12px;
+            }
+            .table-header h3 {
+                color: #000000;
+                font-size: 16.5pt;
+                font-weight: 800;
+            }
+            .table-wrapper {
+                width: 100%;
+                overflow: visible;
+                border: 2px solid #000000;
+                border-radius: 0;
+            }
+            table {
+                width: 100%;
+                table-layout: fixed;
+                border-collapse: collapse;
+                word-wrap: break-word;
+            }
+            th, td {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                border: 1.2px solid #000000;
+                padding: 10px 5px;
+                font-size: 11.5pt;
+                font-weight: 700;
+                line-height: 1.3;
+                font-family: Arial, Helvetica, "Noto Sans Devanagari", sans-serif;
+            }
+            th {
+                font-size: 11.5pt;
+                font-weight: 800;
+                padding: 11px 4px;
+                border-bottom: 2px solid #000000;
+            }
+            td strong {
+                font-size: 12pt;
+                font-weight: 800;
+                color: #000000 !important;
+            }
+            /* Column widths so Remark/Sign never clips on A4 */
+            th:nth-child(1), td:nth-child(1) { width: 9%; }
+            th:nth-child(2), td:nth-child(2) { width: 15%; }
+            th:nth-child(3), td:nth-child(3) { width: 13%; }
+            th:nth-child(4), td:nth-child(4) { width: 13%; }
+            th:nth-child(5), td:nth-child(5) { width: 14%; }
+            th:nth-child(6), td:nth-child(6) { width: 14%; }
+            th:nth-child(7), td:nth-child(7) { width: 22%; }
+
+            .sign-col {
+                min-width: 0;
+                height: 34px;
+            }
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
 </head>
 <body>
 
-  <div class="app-shell">
-    <!-- PWA Install Banner -->
-    <div id="installBanner" class="install-banner hide">
-      <span>App ko phone ki home screen par install karein</span>
-      <button id="installBtn" class="install-btn">Install</button>
+<div class="container">
+    <!-- Input Form Card -->
+    <div class="card no-print" id="calculatorCard">
+        <div class="card-header">
+            <h2>EMI Calculator</h2>
+            <p>भुगतान अनुसूची और सारांश तैयार करें</p>
+        </div>
+        <div class="card-body">
+            <form id="emiForm" autocomplete="on" onsubmit="event.preventDefault(); calculateEMI();">
+                <div class="input-group">
+                    <label for="borrowerName">उधारकर्ता का नाम</label>
+                    <input type="text" id="borrowerName" name="borrowerName" autocomplete="name" enterkeyhint="next" placeholder="लोन लेने वाले व्यक्ति का पूरा नाम लिखें" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="amount">लोन राशि (मूलधन ₹)</label>
+                    <input type="text" inputmode="decimal" id="amount" name="loanAmount" autocomplete="on" enterkeyhint="next" placeholder="कुल लोन की राशि रुपये में दर्ज करें" required>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="interest">ब्याज दर (% वार्षिक)</label>
+                        <input type="text" inputmode="decimal" id="interest" name="interestRate" autocomplete="on" enterkeyhint="next" placeholder="सालाना ब्याज प्रतिशत दर्ज करें" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="tenure">अवधि (महीने)</label>
+                        <input type="text" inputmode="numeric" id="tenure" name="tenureMonths" autocomplete="on" enterkeyhint="done" placeholder="कुल किस्तों की संख्या (महीने)" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="loanDate">लोन की तारीख</label>
+                    <input type="date" id="loanDate" name="loanDate" title="जिस दिन लोन दिया या लिया गया है वह तारीख चुनें" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">किस्त अनुसूची बनाएं</button>
+            </form>
+        </div>
     </div>
 
-    <!-- AUTH SECTION -->
-    <div id="authSection" class="auth-wrapper">
-      <div class="auth-card">
-        <div class="brand-box">
-          <div class="brand-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            </svg>
-          </div>
-          <h1 class="brand-title">Udhar Khata</h1>
-          <p class="brand-sub">Mobile number se login ya register karein</p>
+    <!-- Summary Section (ऊपर) -->
+    <div class="statement-card" id="resultBox">
+        <div class="summary-header-bar">
+            <button type="button" class="back-icon-btn no-print" onclick="backToCalculator()" title="कैलकुलेटर पर वापस जाएं" aria-label="कैलकुलेटर पर वापस जाएं">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5"></path>
+                    <path d="M12 19l-7-7 7-7"></path>
+                </svg>
+            </button>
+            <div class="summary-heading">सारांश</div>
+        </div>
+        <div class="summary-list">
+            <div class="summary-row screen-only-row">किस्त :- <strong id="emiValue">₹0</strong></div>
+            <div class="summary-row print-only-row print-order-emi">किस्त :- <strong id="printOnlyEMI">Rs. 0</strong></div>
+            <div class="summary-row print-only-row print-order-last-emi">अंतिम किस्त :- <strong id="printOnlyLastEMI">Rs. 0</strong></div>
+            <div class="summary-row print-order-borrower">उधारकर्ता का नाम :- <strong id="borrowerNameShow">-</strong></div>
+            <div class="summary-row print-order-date">लोन की तारीख :- <strong id="loanDateShow">-</strong></div>
+            <div class="summary-row print-order-tenure">अवधि :- <strong id="tenureShow">-</strong></div>
+            <div class="summary-row print-order-principal">मूलधन राशि :- <strong id="principalShow">₹0</strong></div>
+            <div class="summary-row print-order-interest">कुल ब्याज :- <strong id="totalInterest">₹0</strong></div>
+            <div class="summary-row print-order-payment">कुल देय राशि :- <strong id="totalPayment">₹0</strong></div>
         </div>
 
-        <div id="authToast" class="status-toast hide"></div>
-
-        <label class="field-label">Mobile Number</label>
-        <div class="input-row">
-          <input type="tel" id="authMobile" maxlength="10" placeholder="10-digit mobile number" class="input-control" oninput="resetAuthFlow()">
-          <button onclick="generateAutoOtp()" id="getOtpBtn" class="btn btn-otp">Get OTP</button>
-        </div>
-
-        <label class="field-label">Auto-Filled OTP</label>
-        <input type="text" id="authOtp" readonly placeholder="----" class="input-control otp-box">
-
-        <button onclick="verifyOtpAndProceed()" id="verifyOtpBtn" class="btn btn-primary">Verify OTP</button>
-
-        <div id="registerSection" class="reg-divider hide">
-          <p class="reg-hint">Yeh number registered nahi hai. Apna naam dalkar register karein:</p>
-          <label class="field-label">Poora Naam (Full Name)</label>
-          <input type="text" id="regName" placeholder="Apna naam likhein" class="input-control">
-          <button onclick="handleRegister()" class="btn btn-success">Register</button>
-        </div>
-      </div>
+        <button type="button" class="btn btn-print no-print" onclick="handlePrint()">प्रिंट / पीडीएफ सेव करें</button>
     </div>
 
-    <!-- MAIN DASHBOARD PAGE -->
-    <div id="dashboardPage" class="hide">
-      <header class="top-header">
-        <div>
-          <p class="greet-small">Namaste,</p>
-          <h2 id="userNameDisplay" class="user-name">User</h2>
+    <!-- Schedule Table (नीचे) -->
+    <div class="table-card" id="tableContainer">
+        <div class="table-header">
+            <h3>किस्त विवरण अनुसूची</h3>
         </div>
-        <button onclick="logout()" class="logout-btn" title="Logout">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-            <polyline points="16 17 21 12 16 7"></polyline>
-            <line x1="21" y1="12" x2="9" y2="12"></line>
-          </svg>
-        </button>
-      </header>
-
-      <!-- Header ke niche Top me Total Due -->
-      <div class="due-card-wrap">
-        <div class="due-card">
-          <div>
-            <p class="due-label">Total Due (Kul Baki)</p>
-            <h1 id="totalDueAmount" class="due-amount">₹ 0</h1>
-          </div>
-          <div class="due-icon-badge">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
-              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
-              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
-            </svg>
-          </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>क्र. सं.</th>
+                        <th>किस्त की तारीख</th>
+                        <th>मासिक किस्त</th>
+                        <th>कटा हुआ ब्याज</th>
+                        <th>चुकाया गया मूलधन</th>
+                        <th>शेष लोन (बकाया)</th>
+                        <th>टिप्पणी / हस्ताक्षर</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleBody">
+                    <!-- Rows will be dynamically added here -->
+                </tbody>
+            </table>
         </div>
-      </div>
-
-      <!-- All Entries + Show All -->
-      <div class="section-bar">
-        <h3 class="section-title">All Entries</h3>
-        <button onclick="openAllUdharPage()" class="show-all-btn">
-          <span>Show All</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </button>
-      </div>
-
-      <div id="entriesContainer" class="entries-list"></div>
-
-      <!-- Bottom Fixed Bar: Add Udhar (Left) & Paid (Right) -->
-      <div class="bottom-bar">
-        <div class="bottom-bar-inner">
-          <button onclick="openModal('UDHAR')" class="btn btn-danger">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="16"></line>
-              <line x1="8" y1="12" x2="16" y2="12"></line>
-            </svg>
-            <span>Add Udhar</span>
-          </button>
-
-          <button onclick="openModal('PAID')" class="btn btn-success">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-              <polyline points="22 4 12 14.01 9 11.01"></polyline>
-            </svg>
-            <span>Paid</span>
-          </button>
-        </div>
-      </div>
     </div>
+</div>
 
-    <!-- FRESH NEW PAGE: ALL UDHAR -->
-    <div id="allUdharPage" class="hide">
-      <div class="subpage-header">
-        <button onclick="closeAllUdharPage()" class="back-btn" title="Back">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
-        </button>
-        <div>
-          <h2 class="subpage-title">All Udhar</h2>
-          <p class="subpage-sub">Poora udhar record (Latest Upar)</p>
+<!-- Bottom Install App Banner -->
+<div class="install-banner no-print" id="installBanner" role="region" aria-label="ऐप इंस्टॉल करें">
+    <div class="install-banner-left">
+        <div class="install-app-icon">₹</div>
+        <div class="install-banner-text">
+            <div class="install-banner-title">EMI Calculator</div>
+            <div class="install-banner-sub">तेज़ और ऑफलाइन उपयोग के लिए ऐप इंस्टॉल करें</div>
         </div>
-      </div>
-
-      <div id="allUdharContainer" class="entries-list" style="padding-top: 14px;"></div>
     </div>
-  </div>
-
-  <!-- TRANSACTION MODAL -->
-  <div id="txModal" class="modal-backdrop hide">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="modalTitle" class="modal-title">Add Udhar</h3>
-        <button onclick="closeModal()" class="close-x">&times;</button>
-      </div>
-
-      <input type="hidden" id="txType">
-
-      <label class="field-label">Amount (₹)</label>
-      <input type="number" id="txAmount" placeholder="0" class="input-control">
-
-      <label class="field-label">Note / Details</label>
-      <input type="text" id="txDesc" placeholder="Kya saman diya ya payment details" class="input-control">
-
-      <button onclick="submitTransaction()" id="saveTxBtn" class="btn btn-danger">Save Entry</button>
+    <div class="install-banner-actions">
+        <button type="button" class="btn-install-now" id="installBtn">इंस्टॉल करें</button>
+        <button type="button" class="btn-install-close" id="closeInstallBanner" aria-label="बंद करें">&times;</button>
     </div>
-  </div>
+</div>
 
-  <!-- LOADING OVERLAY -->
-  <div id="loadingOverlay" class="loader-overlay hide">
-    <div class="spinner"></div>
-    <div class="loader-text">Syncing...</div>
-  </div>
+<!-- Clean Custom Alert Modal -->
+<div class="modal-overlay" id="alertModal">
+    <div class="modal-box">
+        <p id="alertMessage">कृपया सही विवरण दर्ज करें।</p>
+        <button type="button" class="btn btn-primary" onclick="closeModal()">ठीक है</button>
+    </div>
+</div>
 
-  <script>
-    // APNA DEPLOYED GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN
-    const API_URL = "https://script.google.com/macros/s/AKfycbz7m_E4jsEqOUMYUYyPc87EHrZMMF6J33noPCR9Rul8EDnr-K3ZMKYvV6aGDUQkWhisJA/exec";
+<script>
+    const DEFAULT_APP_TITLE = "EMI Calculator";
+    let originalTitleBeforePrint = DEFAULT_APP_TITLE;
 
-    let currentUser = JSON.parse(localStorage.getItem('udhar_user')) || null;
-    let allTransactions = [];
-
+    // 1. Setup Dynamic PWA Icon, Manifest & Offline Service Worker
     (function setupPWA() {
-      const manifest = {
-        name: "Udhar Khata Book",
-        short_name: "UdharKhata",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#f1f5f9",
-        theme_color: "#1d4ed8",
-        icons: [{
-          src: "https://cdn-icons-png.flaticon.com/512/2830/2830284.png",
-          sizes: "512x512",
-          type: "image/png"
-        }]
-      };
-      const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(mBlob);
-      document.head.appendChild(link);
+        function createAppIconDataURL(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
 
-      if ('serviceWorker' in navigator) {
-        const sw = `
-          self.addEventListener('install', () => self.skipWaiting());
-          self.addEventListener('fetch', (e) => {
-            e.respondWith(fetch(e.request).catch(() => new Response("Offline")));
-          });
-        `;
-        const swBlob = new Blob([sw], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-      }
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#1e3a8a');
+            grad.addColorStop(1, '#2563eb');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${Math.round(size * 0.52)}px Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('₹', size / 2, size / 2 + size * 0.03);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        const icon192 = createAppIconDataURL(192);
+        const icon512 = createAppIconDataURL(512);
+
+        const appleIcon = document.getElementById('appleTouchIcon');
+        if (appleIcon) appleIcon.href = icon192;
+
+        const manifestObj = {
+            name: "EMI Calculator",
+            short_name: "EMI Calculator",
+            description: "EMI Calculator और भुगतान अनुसूची",
+            start_url: window.location.href,
+            scope: "./",
+            display: "standalone",
+            orientation: "portrait",
+            background_color: "#f8fafc",
+            theme_color: "#1e40af",
+            icons: [
+                { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+                { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+        };
+
+        try {
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestURL = URL.createObjectURL(manifestBlob);
+            document.getElementById('pwaManifest').setAttribute('href', manifestURL);
+        } catch (e) {}
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+            const swCode = `
+                const CACHE_NAME = 'emi-calculator-pwa-v1';
+                self.addEventListener('install', (event) => {
+                    self.skipWaiting();
+                    event.waitUntil(
+                        caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href]).catch(() => {}))
+                    );
+                });
+                self.addEventListener('activate', (event) => {
+                    event.waitUntil(self.clients.claim());
+                });
+                self.addEventListener('fetch', (event) => {
+                    if (event.request.method !== 'GET') return;
+                    event.respondWith(
+                        fetch(event.request)
+                            .then((res) => {
+                                const resClone = res.clone();
+                                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone)).catch(() => {});
+                                return res;
+                            })
+                            .catch(() => caches.match(event.request))
+                    );
+                });
+            `;
+            try {
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swURL = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swURL).catch(() => {});
+            } catch (e) {}
+        }
     })();
 
-    let deferredPrompt;
+    // 2. Bottom Install Banner Logic
+    let deferredInstallPrompt = null;
+    const installBanner = document.getElementById('installBanner');
+    const installBtn = document.getElementById('installBtn');
+    const closeInstallBanner = document.getElementById('closeInstallBanner');
+
+    function isAppInstalled() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function showBottomInstallBanner() {
+        if (isAppInstalled()) return;
+        installBanner.classList.add('show');
+    }
+
+    function hideBottomInstallBanner() {
+        installBanner.classList.remove('show');
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('installBanner').classList.remove('hide');
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        showBottomInstallBanner();
     });
 
-    document.getElementById('installBtn').addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        document.getElementById('installBanner').classList.add('hide');
-      }
-      deferredPrompt = null;
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        hideBottomInstallBanner();
     });
 
-    function formatIST(dateVal) {
-      if (!dateVal) {
-        return new Intl.DateTimeFormat('en-IN', {
-          timeZone: 'Asia/Kolkata',
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: true
-        }).format(new Date());
-      }
-
-      const str = String(dateVal).trim();
-      if (/^\d{2}\s[A-Za-z]{3}\s\d{4}/.test(str)) {
-        return str;
-      }
-
-      const parsed = new Date(str);
-      if (isNaN(parsed.getTime())) return str;
-
-      return new Intl.DateTimeFormat('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true
-      }).format(parsed);
-    }
-
-    function formatINR(num) {
-      const n = Number(num || 0);
-      return "₹ " + n.toLocaleString('en-IN');
-    }
-
-    function escapeHtml(text) {
-      return String(text || '')
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    window.onload = () => {
-      if (currentUser) showDashboard();
-    };
-
-    function showLoader(show) {
-      document.getElementById('loadingOverlay').classList.toggle('hide', !show);
-    }
-
-    function resetAuthFlow() {
-      document.getElementById('authOtp').value = '';
-      document.getElementById('registerSection').classList.add('hide');
-      document.getElementById('verifyOtpBtn').classList.remove('hide');
-      document.getElementById('regName').value = '';
-    }
-
-    async function callApi(payload) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
-    }
-
-    async function generateAutoOtp() {
-      const mobile = document.getElementById('authMobile').value.trim();
-      if (!/^\d{10}$/.test(mobile)) return alert("Sahi 10-digit mobile number dalein");
-
-      document.getElementById('authToast').classList.add('hide');
-      document.getElementById('registerSection').classList.add('hide');
-      document.getElementById('verifyOtpBtn').classList.remove('hide');
-
-      showLoader(true);
-      const res = await callApi({ action: 'send_otp', mobile });
-      showLoader(false);
-
-      if (res.status === 'success') {
-        document.getElementById('authOtp').value = res.otp;
-      } else {
-        alert(res.message);
-      }
-    }
-
-    async function verifyOtpAndProceed() {
-      const mobile = document.getElementById('authMobile').value.trim();
-      const otp = document.getElementById('authOtp').value.trim();
-      if (!/^\d{10}$/.test(mobile) || !otp) {
-        return alert("Pehle Mobile Number dalein aur Get OTP par click karein");
-      }
-
-      showLoader(true);
-      const res = await callApi({ action: 'verify_otp', mobile, otp });
-      showLoader(false);
-
-      if (res.status === 'success') {
-        if (res.registered) {
-          currentUser = res.user;
-          localStorage.setItem('udhar_user', JSON.stringify(currentUser));
-          showDashboard();
-        } else {
-          document.getElementById('verifyOtpBtn').classList.add('hide');
-          document.getElementById('registerSection').classList.remove('hide');
-          document.getElementById('regName').focus();
+    window.addEventListener('load', () => {
+        if (!isAppInstalled()) {
+            setTimeout(() => {
+                showBottomInstallBanner();
+            }, 600);
         }
-      } else {
-        alert(res.message);
-      }
+    });
+
+    installBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choiceResult = await deferredInstallPrompt.userChoice;
+            if (choiceResult && choiceResult.outcome === 'accepted') {
+                hideBottomInstallBanner();
+            }
+            deferredInstallPrompt = null;
+        } else {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            if (isIOS) {
+                showModal("ऐप इंस्टॉल करने के लिए नीचे Share बटन पर टैप करें और 'Add to Home Screen' चुनें।");
+            } else {
+                showModal("ऐप इंस्टॉल करने के लिए ब्राउज़र के ऊपर दाईं ओर ⋮ (Menu) पर टैप करें और 'Install app' या 'Add to Home screen' चुनें।");
+            }
+        }
+    });
+
+    closeInstallBanner.addEventListener('click', () => {
+        hideBottomInstallBanner();
+    });
+
+    // 3. Keyboard Suggestion & Number Sanitization
+    function normalizeNumericString(val, allowDecimal) {
+        if (!val) return '';
+        const hindiDigits = '०१२३४५६७८९';
+        let converted = String(val).replace(/[०-९]/g, d => hindiDigits.indexOf(d));
+        converted = converted.replace(/[,₹\s]/g, '');
+        if (allowDecimal) {
+            converted = converted.replace(/[^0-9.]/g, '');
+            const parts = converted.split('.');
+            if (parts.length > 2) {
+                converted = parts[0] + '.' + parts.slice(1).join('');
+            }
+        } else {
+            converted = converted.replace(/[^0-9]/g, '');
+        }
+        return converted;
     }
 
-    async function handleRegister() {
-      const name = document.getElementById('regName').value.trim();
-      const mobile = document.getElementById('authMobile').value.trim();
-      if (!name) return alert("Apna naam likhein");
+    function attachKeyboardSuggestionSupport(inputId, allowDecimal) {
+        const el = document.getElementById(inputId);
+        if (!el) return;
 
-      showLoader(true);
-      const res = await callApi({ action: 'register', name, mobile });
-      showLoader(false);
+        const syncValue = () => {
+            const cleaned = normalizeNumericString(el.value, allowDecimal);
+            if (el.value !== cleaned) {
+                el.value = cleaned;
+            }
+        };
 
-      if (res.status === 'success') {
-        document.getElementById('registerSection').classList.add('hide');
-        document.getElementById('verifyOtpBtn').classList.remove('hide');
-        document.getElementById('authOtp').value = '';
-        document.getElementById('regName').value = '';
-
-        const toast = document.getElementById('authToast');
-        toast.textContent = "Registration ho gaya! Ab Get OTP par click karke Login karein.";
-        toast.classList.remove('hide');
-      } else {
-        alert(res.message);
-      }
+        el.addEventListener('input', syncValue);
+        el.addEventListener('change', syncValue);
+        el.addEventListener('compositionend', syncValue);
+        el.addEventListener('blur', syncValue);
     }
 
-    function logout() {
-      localStorage.removeItem('udhar_user');
-      location.reload();
-    }
+    attachKeyboardSuggestionSupport('amount', true);
+    attachKeyboardSuggestionSupport('interest', true);
+    attachKeyboardSuggestionSupport('tenure', false);
 
-    async function showDashboard() {
-      document.getElementById('authSection').classList.add('hide');
-      document.getElementById('allUdharPage').classList.add('hide');
-      document.getElementById('dashboardPage').classList.remove('hide');
-      document.getElementById('userNameDisplay').textContent = currentUser.name;
-      await loadDashboardData();
-    }
+    // 4. Core Calculator & Schedule Logic (Reducing Balance Method)
+    document.getElementById('loanDate').valueAsDate = new Date();
 
-    async function loadDashboardData() {
-      showLoader(true);
-      const res = await callApi({ action: 'get_dashboard', userId: currentUser.userId });
-      showLoader(false);
+    let lastCalculatedEMI = 0;
+    let lastCalculatedFinalEMI = 0;
+    let isSummaryOpen = false;
 
-      if (res.status === 'success') {
-        allTransactions = res.transactions || [];
-        document.getElementById('totalDueAmount').textContent = formatINR(res.totalDue);
-        renderEntries(allTransactions, 'entriesContainer');
-      } else {
-        alert(res.message || "Data load nahi ho paya");
-      }
-    }
-
-    function renderEntries(list, containerId) {
-      const container = document.getElementById(containerId);
-      if (!list || list.length === 0) {
-        container.innerHTML = `<div class="empty-state">Abhi koi entry nahi hai</div>`;
-        return;
-      }
-
-      container.innerHTML = list.map(item => {
-        const isUdhar = item.type === 'UDHAR';
-        return `
-          <div class="entry-card">
-            <div class="entry-left">
-              <div class="entry-top-row">
-                <p class="entry-desc">${escapeHtml(item.description || 'Entry')}</p>
-                <span class="badge ${isUdhar ? 'badge-udhar' : 'badge-paid'}">${escapeHtml(item.type)}</span>
-              </div>
-              <p class="entry-date">${escapeHtml(formatIST(item.date))}</p>
-            </div>
-            <div class="entry-right">
-              <p class="entry-amt ${isUdhar ? 'amt-udhar' : 'amt-paid'}">
-                ${isUdhar ? '+' : '-'} ${formatINR(item.amount)}
-              </p>
-              <span class="entry-bal">Bal: ${formatINR(item.balance)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openAllUdharPage() {
-      document.getElementById('dashboardPage').classList.add('hide');
-      document.getElementById('allUdharPage').classList.remove('hide');
-      const onlyUdhar = allTransactions.filter(t => t.type === 'UDHAR');
-      renderEntries(onlyUdhar, 'allUdharContainer');
-      window.scrollTo(0, 0);
-    }
-
-    function closeAllUdharPage() {
-      document.getElementById('allUdharPage').classList.add('hide');
-      document.getElementById('dashboardPage').classList.remove('hide');
-      window.scrollTo(0, 0);
-    }
-
-    function openModal(type) {
-      document.getElementById('txType').value = type;
-      const isUdhar = type === 'UDHAR';
-      document.getElementById('modalTitle').textContent = isUdhar ? 'Add Udhar' : 'Add Payment (Paid)';
-      const saveBtn = document.getElementById('saveTxBtn');
-      saveBtn.className = `btn ${isUdhar ? 'btn-danger' : 'btn-success'}`;
-      document.getElementById('txModal').classList.remove('hide');
-      document.getElementById('txAmount').focus();
+    function showModal(msg) {
+        document.getElementById('alertMessage').innerText = msg;
+        document.getElementById('alertModal').style.display = 'flex';
     }
 
     function closeModal() {
-      document.getElementById('txModal').classList.add('hide');
-      document.getElementById('txAmount').value = '';
-      document.getElementById('txDesc').value = '';
+        document.getElementById('alertModal').style.display = 'none';
     }
 
-    async function submitTransaction() {
-      const type = document.getElementById('txType').value;
-      const amount = document.getElementById('txAmount').value.trim();
-      const description = document.getElementById('txDesc').value.trim();
-
-      if (!amount || Number(amount) <= 0) {
-        return alert("Sahi amount dalein");
-      }
-
-      closeModal();
-      showLoader(true);
-      const res = await callApi({
-        action: 'add_transaction',
-        userId: currentUser.userId,
-        description,
-        type,
-        amount
-      });
-      showLoader(false);
-
-      if (res.status === 'success') {
-        await loadDashboardData();
-      } else {
-        alert(res.message);
-      }
+    function showCalculatorUI() {
+        isSummaryOpen = false;
+        document.getElementById('resultBox').style.display = 'none';
+        document.getElementById('tableContainer').style.display = 'none';
+        document.getElementById('calculatorCard').style.display = 'block';
     }
-  </script>
+
+    function backToCalculator() {
+        if (isSummaryOpen && window.history.state && window.history.state.view === 'summary') {
+            window.history.back();
+        } else {
+            showCalculatorUI();
+        }
+    }
+
+    // Handle Mobile Hardware / Gesture Back Button
+    window.addEventListener('popstate', function () {
+        if (document.getElementById('alertModal').style.display === 'flex') {
+            closeModal();
+            return;
+        }
+        if (isSummaryOpen) {
+            showCalculatorUI();
+        }
+    });
+
+    function formatDate(dateObj) {
+        let day = String(dateObj.getDate()).padStart(2, '0');
+        let month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        let year = dateObj.getFullYear();
+        return `${day}-${month}-${year}`;
+    }
+
+    function formatLoanDateForFileName(rawDateVal) {
+        if (rawDateVal) {
+            let parts = rawDateVal.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+        }
+        let shown = document.getElementById('loanDateShow').textContent.trim();
+        return shown && shown !== '-' ? shown : '';
+    }
+
+    function formatINR(num) {
+        let n = Math.round(Number(num) || 0);
+        return "₹" + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function formatPrintINR(num) {
+        let n = Math.round(Number(num) || 0);
+        return "Rs. " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function computeScheduleData(P, annualRate, N) {
+        let monthlyRate = (annualRate / 12) / 100;
+        let rawEMI = 0;
+
+        if (monthlyRate === 0) {
+            rawEMI = P / N;
+        } else {
+            let factor = Math.pow(1 + monthlyRate, N);
+            rawEMI = (P * monthlyRate * factor) / (factor - 1);
+        }
+
+        // Round EMI to nearest 100 for clean monthly installments
+        let monthlyEMI = Math.round(rawEMI / 100) * 100;
+        if (monthlyEMI < 100 && P > 0) {
+            monthlyEMI = Math.ceil(rawEMI);
+        }
+
+        // Ensure first month's EMI is always higher than first month's interest so principal reduces
+        let firstMonthInterest = Math.round(P * monthlyRate);
+        if (monthlyEMI <= firstMonthInterest && P > 0) {
+            monthlyEMI = Math.ceil((firstMonthInterest + (P / N)) / 100) * 100;
+        }
+
+        let remainingLoan = Math.round(P);
+        let rows = [];
+        let totalInterestAccumulated = 0;
+        let totalPaidAccumulated = 0;
+        let finalEMI = monthlyEMI;
+
+        for (let i = 1; i <= N; i++) {
+            // Reducing balance: Interest is calculated on the remaining loan balance each month
+            let currentInterest = Math.round(remainingLoan * monthlyRate);
+            let currentPrincipal = monthlyEMI - currentInterest;
+            let currentEMI = monthlyEMI;
+
+            if (i === N || remainingLoan <= currentPrincipal) {
+                currentPrincipal = remainingLoan;
+                currentEMI = currentPrincipal + currentInterest;
+                remainingLoan = 0;
+            } else {
+                remainingLoan = remainingLoan - currentPrincipal;
+            }
+
+            totalInterestAccumulated += currentInterest;
+            totalPaidAccumulated += currentEMI;
+
+            if (i === N) {
+                finalEMI = currentEMI;
+            }
+
+            rows.push({
+                index: i,
+                emi: currentEMI,
+                interest: currentInterest,
+                principal: currentPrincipal,
+                remaining: remainingLoan
+            });
+
+            if (remainingLoan === 0) break;
+        }
+
+        return {
+            totalInterest: totalInterestAccumulated,
+            totalAmount: totalPaidAccumulated,
+            monthlyEMI,
+            finalEMI,
+            rows
+        };
+    }
+
+    function updateEMIFields(amount, finalAmount) {
+        if (amount > 0) {
+            document.getElementById('emiValue').textContent = formatINR(amount);
+            document.getElementById('printOnlyEMI').textContent = formatPrintINR(amount);
+        }
+        if (typeof finalAmount === 'number' && finalAmount >= 0) {
+            document.getElementById('printOnlyLastEMI').textContent = formatPrintINR(finalAmount);
+        }
+    }
+
+    function syncPrintEMI() {
+        let P = parseFloat(normalizeNumericString(document.getElementById('amount').value, true));
+        let annualRate = parseFloat(normalizeNumericString(document.getElementById('interest').value, true));
+        let N = parseInt(normalizeNumericString(document.getElementById('tenure').value, false), 10);
+
+        let emiToUse = lastCalculatedEMI;
+        let finalEmiToUse = lastCalculatedFinalEMI;
+
+        if (!isNaN(P) && !isNaN(annualRate) && !isNaN(N) && P > 0 && annualRate >= 0 && N > 0) {
+            const calc = computeScheduleData(P, annualRate, N);
+            emiToUse = calc.monthlyEMI;
+            finalEmiToUse = calc.finalEMI;
+            lastCalculatedEMI = emiToUse;
+            lastCalculatedFinalEMI = finalEmiToUse;
+        }
+
+        if (emiToUse > 0) {
+            updateEMIFields(emiToUse, finalEmiToUse);
+        }
+    }
+
+    function getSanitizedPrintFileName() {
+        let name = document.getElementById('borrowerName').value.trim();
+        if (!name) {
+            name = document.getElementById('borrowerNameShow').textContent.trim();
+        }
+        let loanDateStr = formatLoanDateForFileName(document.getElementById('loanDate').value);
+
+        let combined = name && name !== '-' ? name : DEFAULT_APP_TITLE;
+        if (loanDateStr) {
+            combined = `${combined} - ${loanDateStr}`;
+        }
+
+        let safeName = combined.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        return safeName || DEFAULT_APP_TITLE;
+    }
+
+    function applyBorrowerPrintTitle() {
+        originalTitleBeforePrint = document.title || DEFAULT_APP_TITLE;
+        document.title = getSanitizedPrintFileName();
+    }
+
+    function restoreOriginalTitle() {
+        document.title = originalTitleBeforePrint || DEFAULT_APP_TITLE;
+    }
+
+    function calculateEMI(silent = false) {
+        let borrowerName = document.getElementById('borrowerName').value.trim();
+        let amountStr = normalizeNumericString(document.getElementById('amount').value, true);
+        let interestStr = normalizeNumericString(document.getElementById('interest').value, true);
+        let tenureStr = normalizeNumericString(document.getElementById('tenure').value, false);
+
+        document.getElementById('amount').value = amountStr;
+        document.getElementById('interest').value = interestStr;
+        document.getElementById('tenure').value = tenureStr;
+
+        let P = parseFloat(amountStr);
+        let annualRate = parseFloat(interestStr);
+        let N = parseInt(tenureStr, 10);
+        let loanDateInput = document.getElementById('loanDate').value;
+
+        if (!borrowerName || isNaN(P) || isNaN(annualRate) || isNaN(N) || P <= 0 || annualRate < 0 || N <= 0 || !loanDateInput) {
+            if (!silent) {
+                showModal("कृपया उधारकर्ता का नाम, लोन का सभी विवरण और सही तारीख दर्ज करें।");
+            }
+            return false;
+        }
+
+        // Parse Loan Date
+        let parts = loanDateInput.split('-');
+        let startYear = parseInt(parts[0], 10);
+        let startMonth = parseInt(parts[1], 10) - 1;
+        let startDay = parseInt(parts[2], 10);
+        let baseDate = new Date(startYear, startMonth, startDay);
+
+        const calc = computeScheduleData(P, annualRate, N);
+        lastCalculatedEMI = calc.monthlyEMI;
+        lastCalculatedFinalEMI = calc.finalEMI;
+
+        // Update Summary
+        let actualMonths = calc.rows.length;
+        updateEMIFields(calc.monthlyEMI, calc.finalEMI);
+        document.getElementById('borrowerNameShow').textContent = borrowerName;
+        document.getElementById('loanDateShow').textContent = formatDate(baseDate);
+        document.getElementById('tenureShow').textContent = actualMonths + (actualMonths === 1 ? " महीना" : " महीने");
+        document.getElementById('principalShow').textContent = formatINR(P);
+        document.getElementById('totalInterest').textContent = formatINR(calc.totalInterest);
+        document.getElementById('totalPayment').textContent = formatINR(calc.totalAmount);
+
+        // Push history state for mobile back button support
+        if (!isSummaryOpen) {
+            window.history.pushState({ view: 'summary' }, '', '#summary');
+            isSummaryOpen = true;
+        }
+
+        // Hide Calculator and show only Summary + Print button on screen
+        document.getElementById('calculatorCard').style.display = "none";
+        document.getElementById('resultBox').style.display = "block";
+        document.getElementById('tableContainer').style.display = "none";
+
+        // Generate Schedule Table (visible on print/PDF)
+        let tbody = document.getElementById('scheduleBody');
+        tbody.innerHTML = "";
+
+        for (let idx = 0; idx < calc.rows.length; idx++) {
+            const item = calc.rows[idx];
+            const i = item.index;
+
+            // Calculate installment date
+            let kistDate = new Date(startYear, startMonth + i, startDay);
+            if (kistDate.getDate() !== startDay) {
+                kistDate = new Date(startYear, startMonth + i + 1, 0);
+            }
+
+            let row = `
+                <tr>
+                    <td><strong>${i}</strong></td>
+                    <td>${formatDate(kistDate)}</td>
+                    <td><strong>${formatINR(item.emi)}</strong></td>
+                    <td style="color: #dc2626;">${formatINR(item.interest)}</td>
+                    <td style="color: #16a34a; font-weight: 600;">${formatINR(item.principal)}</td>
+                    <td>${formatINR(item.remaining)}</td>
+                    <td class="sign-col"></td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        }
+
+        syncPrintEMI();
+        return true;
+    }
+
+    function handlePrint() {
+        let ok = calculateEMI(true);
+        if (!ok) return;
+        syncPrintEMI();
+        applyBorrowerPrintTitle();
+        window.print();
+        setTimeout(restoreOriginalTitle, 800);
+    }
+
+    window.addEventListener('beforeprint', function () {
+        calculateEMI(true);
+        syncPrintEMI();
+        applyBorrowerPrintTitle();
+    });
+
+    window.addEventListener('afterprint', function () {
+        restoreOriginalTitle();
+    });
+</script>
+
 </body>
 </html>
