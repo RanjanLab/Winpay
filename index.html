@@ -566,8 +566,8 @@
 
                 <div class="input-row">
                     <div class="input-group">
-                        <label for="interest">ब्याज दर (% वार्षिक)</label>
-                        <input type="text" inputmode="decimal" id="interest" name="interestRate" autocomplete="on" enterkeyhint="next" placeholder="सालाना ब्याज प्रतिशत दर्ज करें" required>
+                        <label for="interest">ब्याज दर (% मासिक)</label>
+                        <input type="text" inputmode="decimal" id="interest" name="interestRate" autocomplete="on" enterkeyhint="next" placeholder="मासिक ब्याज प्रतिशत दर्ज करें" required>
                     </div>
 
                     <div class="input-group">
@@ -920,9 +920,9 @@
         return "Rs. " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     }
 
-    function computeScheduleData(P, annualRate, N) {
+    function computeScheduleData(P, monthlyRatePercent, N) {
         let principal = Math.round(P);
-        let monthlyRate = (annualRate / 12) / 100;
+        let monthlyRate = monthlyRatePercent / 100;
         let rawEMI = 0;
 
         if (monthlyRate === 0) {
@@ -999,14 +999,14 @@
 
     function syncPrintEMI() {
         let P = parseFloat(normalizeNumericString(document.getElementById('amount').value, true));
-        let annualRate = parseFloat(normalizeNumericString(document.getElementById('interest').value, true));
+        let monthlyRate = parseFloat(normalizeNumericString(document.getElementById('interest').value, true));
         let N = parseInt(normalizeNumericString(document.getElementById('tenure').value, false), 10);
 
         let emiToUse = lastCalculatedEMI;
         let finalEmiToUse = lastCalculatedFinalEMI;
 
-        if (!isNaN(P) && !isNaN(annualRate) && !isNaN(N) && P > 0 && annualRate >= 0 && N > 0) {
-            const calc = computeScheduleData(P, annualRate, N);
+        if (!isNaN(P) && !isNaN(monthlyRate) && !isNaN(N) && P > 0 && monthlyRate >= 0 && N > 0) {
+            const calc = computeScheduleData(P, monthlyRate, N);
             emiToUse = calc.monthlyEMI;
             finalEmiToUse = calc.finalEMI;
             lastCalculatedEMI = emiToUse;
@@ -1054,11 +1054,11 @@
         document.getElementById('tenure').value = tenureStr;
 
         let P = parseFloat(amountStr);
-        let annualRate = parseFloat(interestStr);
+        let monthlyRate = parseFloat(interestStr);
         let N = parseInt(tenureStr, 10);
         let loanDateInput = document.getElementById('loanDate').value;
 
-        if (!borrowerName || isNaN(P) || isNaN(annualRate) || isNaN(N) || P <= 0 || annualRate < 0 || N <= 0 || !loanDateInput) {
+        if (!borrowerName || isNaN(P) || isNaN(monthlyRate) || isNaN(N) || P <= 0 || monthlyRate < 0 || N <= 0 || !loanDateInput) {
             if (!silent) {
                 showModal("कृपया उधारकर्ता का नाम, लोन का सभी विवरण और सही तारीख दर्ज करें।");
             }
@@ -1071,7 +1071,7 @@
         let startDay = parseInt(parts[2], 10);
         let baseDate = new Date(startYear, startMonth, startDay);
 
-        const calc = computeScheduleData(P, annualRate, N);
+        const calc = computeScheduleData(P, monthlyRate, N);
         lastCalculatedEMI = calc.monthlyEMI;
         lastCalculatedFinalEMI = calc.finalEMI;
 
