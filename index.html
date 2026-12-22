@@ -419,30 +419,14 @@
                 gap: 10px !important;
                 margin-bottom: 14px !important;
             }
-            .print-order-borrower {
-                order: 1 !important;
-            }
-            .print-order-emi {
-                order: 2 !important;
-            }
-            .print-order-last-emi {
-                order: 3 !important;
-            }
-            .print-order-date {
-                order: 4 !important;
-            }
-            .print-order-tenure {
-                order: 5 !important;
-            }
-            .print-order-principal {
-                order: 6 !important;
-            }
-            .print-order-interest {
-                order: 7 !important;
-            }
-            .print-order-payment {
-                order: 8 !important;
-            }
+            .print-order-borrower { order: 1 !important; }
+            .print-order-emi { order: 2 !important; }
+            .print-order-last-emi { order: 3 !important; }
+            .print-order-date { order: 4 !important; }
+            .print-order-tenure { order: 5 !important; }
+            .print-order-principal { order: 6 !important; }
+            .print-order-interest { order: 7 !important; }
+            .print-order-payment { order: 8 !important; }
             .container {
                 width: 100%;
                 max-width: 100%;
@@ -539,7 +523,6 @@
                 font-weight: 800;
                 color: #000000 !important;
             }
-            /* Column widths so Remark/Sign never clips on A4 */
             th:nth-child(1), td:nth-child(1) { width: 9%; }
             th:nth-child(2), td:nth-child(2) { width: 15%; }
             th:nth-child(3), td:nth-child(3) { width: 13%; }
@@ -646,9 +629,7 @@
                         <th>टिप्पणी / हस्ताक्षर</th>
                     </tr>
                 </thead>
-                <tbody id="scheduleBody">
-                    <!-- Rows will be dynamically added here -->
-                </tbody>
+                <tbody id="scheduleBody"></tbody>
             </table>
         </div>
     </div>
@@ -864,7 +845,7 @@
     attachKeyboardSuggestionSupport('interest', true);
     attachKeyboardSuggestionSupport('tenure', false);
 
-    // 4. Core Calculator & Schedule Logic (Reducing Balance Method)
+    // 4. Core Calculator & Schedule Logic (Accurate Reducing Balance + Round-Figure EMI)
     document.getElementById('loanDate').valueAsDate = new Date();
 
     let lastCalculatedEMI = 0;
@@ -895,7 +876,6 @@
         }
     }
 
-    // Handle Mobile Hardware / Gesture Back Button
     window.addEventListener('popstate', function () {
         if (document.getElementById('alertModal').style.display === 'flex') {
             closeModal();
@@ -935,36 +915,32 @@
     }
 
     function computeScheduleData(P, annualRate, N) {
+        let principal = Math.round(P);
         let monthlyRate = (annualRate / 12) / 100;
         let rawEMI = 0;
 
         if (monthlyRate === 0) {
-            rawEMI = P / N;
+            rawEMI = principal / N;
         } else {
             let factor = Math.pow(1 + monthlyRate, N);
-            rawEMI = (P * monthlyRate * factor) / (factor - 1);
+            rawEMI = (principal * monthlyRate * factor) / (factor - 1);
         }
 
-        // Round EMI to nearest 100 for clean monthly installments
-        let monthlyEMI = Math.round(rawEMI / 100) * 100;
-        if (monthlyEMI < 100 && P > 0) {
+        // Round-figure EMI (100 ke multiple mein upar round)
+        // Isse regular kist hamesha clean round-figure rahegi aur antim kist hamesha chhoti ya barabar aayegi
+        let monthlyEMI = Math.ceil(rawEMI / 100) * 100;
+        if (monthlyEMI < 100 && principal > 0) {
             monthlyEMI = Math.ceil(rawEMI);
         }
 
-        // Ensure first month's EMI is always higher than first month's interest so principal reduces
-        let firstMonthInterest = Math.round(P * monthlyRate);
-        if (monthlyEMI <= firstMonthInterest && P > 0) {
-            monthlyEMI = Math.ceil((firstMonthInterest + (P / N)) / 100) * 100;
-        }
-
-        let remainingLoan = Math.round(P);
+        let remainingLoan = principal;
         let rows = [];
         let totalInterestAccumulated = 0;
         let totalPaidAccumulated = 0;
         let finalEMI = monthlyEMI;
 
         for (let i = 1; i <= N; i++) {
-            // Reducing balance: Interest is calculated on the remaining loan balance each month
+            // Reducing balance: Har mahine bache hue mool dhan par byaj
             let currentInterest = Math.round(remainingLoan * monthlyRate);
             let currentPrincipal = monthlyEMI - currentInterest;
             let currentEMI = monthlyEMI;
@@ -979,10 +955,7 @@
 
             totalInterestAccumulated += currentInterest;
             totalPaidAccumulated += currentEMI;
-
-            if (i === N) {
-                finalEMI = currentEMI;
-            }
+            finalEMI = currentEMI;
 
             rows.push({
                 index: i,
@@ -1082,7 +1055,6 @@
             return false;
         }
 
-        // Parse Loan Date
         let parts = loanDateInput.split('-');
         let startYear = parseInt(parts[0], 10);
         let startMonth = parseInt(parts[1], 10) - 1;
@@ -1093,7 +1065,6 @@
         lastCalculatedEMI = calc.monthlyEMI;
         lastCalculatedFinalEMI = calc.finalEMI;
 
-        // Update Summary
         let actualMonths = calc.rows.length;
         updateEMIFields(calc.monthlyEMI, calc.finalEMI);
         document.getElementById('borrowerNameShow').textContent = borrowerName;
@@ -1103,18 +1074,15 @@
         document.getElementById('totalInterest').textContent = formatINR(calc.totalInterest);
         document.getElementById('totalPayment').textContent = formatINR(calc.totalAmount);
 
-        // Push history state for mobile back button support
         if (!isSummaryOpen) {
             window.history.pushState({ view: 'summary' }, '', '#summary');
             isSummaryOpen = true;
         }
 
-        // Hide Calculator and show only Summary + Print button on screen
         document.getElementById('calculatorCard').style.display = "none";
         document.getElementById('resultBox').style.display = "block";
         document.getElementById('tableContainer').style.display = "none";
 
-        // Generate Schedule Table (visible on print/PDF)
         let tbody = document.getElementById('scheduleBody');
         tbody.innerHTML = "";
 
@@ -1122,7 +1090,6 @@
             const item = calc.rows[idx];
             const i = item.index;
 
-            // Calculate installment date
             let kistDate = new Date(startYear, startMonth + i, startDay);
             if (kistDate.getDate() !== startDay) {
                 kistDate = new Date(startYear, startMonth + i + 1, 0);
