@@ -506,30 +506,31 @@
                 background-color: #ffffff !important;
                 color: #000000 !important;
                 border: 1.2px solid #000000;
-                padding: 10px 5px;
-                font-size: 11.5pt;
+                padding: 9px 4px;
+                font-size: 10.5pt;
                 font-weight: 700;
-                line-height: 1.3;
+                line-height: 1.25;
                 font-family: Arial, Helvetica, "Noto Sans Devanagari", sans-serif;
             }
             th {
-                font-size: 11.5pt;
+                font-size: 10.5pt;
                 font-weight: 800;
-                padding: 11px 4px;
+                padding: 10px 3px;
                 border-bottom: 2px solid #000000;
             }
             td strong {
-                font-size: 12pt;
+                font-size: 11pt;
                 font-weight: 800;
                 color: #000000 !important;
             }
-            th:nth-child(1), td:nth-child(1) { width: 9%; }
-            th:nth-child(2), td:nth-child(2) { width: 15%; }
+            th:nth-child(1), td:nth-child(1) { width: 7%; }
+            th:nth-child(2), td:nth-child(2) { width: 14%; }
             th:nth-child(3), td:nth-child(3) { width: 13%; }
-            th:nth-child(4), td:nth-child(4) { width: 13%; }
-            th:nth-child(5), td:nth-child(5) { width: 14%; }
-            th:nth-child(6), td:nth-child(6) { width: 14%; }
-            th:nth-child(7), td:nth-child(7) { width: 22%; }
+            th:nth-child(4), td:nth-child(4) { width: 12%; }
+            th:nth-child(5), td:nth-child(5) { width: 11%; }
+            th:nth-child(6), td:nth-child(6) { width: 12%; }
+            th:nth-child(7), td:nth-child(7) { width: 13%; }
+            th:nth-child(8), td:nth-child(8) { width: 18%; }
 
             .sign-col {
                 min-width: 0;
@@ -622,6 +623,7 @@
                     <tr>
                         <th>क्र. सं.</th>
                         <th>किस्त की तारीख</th>
+                        <th>प्रारंभिक शेष (Opening)</th>
                         <th>मासिक किस्त</th>
                         <th>कटा हुआ ब्याज</th>
                         <th>चुकाया गया मूलधन</th>
@@ -947,16 +949,17 @@
         let finalEMI = monthlyEMI;
 
         for (let i = 1; i <= N; i++) {
-            let currentInterest = Math.round(remainingLoan * monthlyRate);
+            let openingBalance = remainingLoan;
+            let currentInterest = Math.round(openingBalance * monthlyRate);
             let currentPrincipal = monthlyEMI - currentInterest;
             let currentEMI = monthlyEMI;
 
-            if (i === N || remainingLoan <= currentPrincipal) {
-                currentPrincipal = remainingLoan;
+            if (i === N || openingBalance <= currentPrincipal) {
+                currentPrincipal = openingBalance;
                 currentEMI = currentPrincipal + currentInterest;
                 remainingLoan = 0;
             } else {
-                remainingLoan = remainingLoan - currentPrincipal;
+                remainingLoan = openingBalance - currentPrincipal;
             }
 
             totalInterestAccumulated += currentInterest;
@@ -965,6 +968,7 @@
 
             rows.push({
                 index: i,
+                opening: openingBalance,
                 emi: currentEMI,
                 interest: currentInterest,
                 principal: currentPrincipal,
@@ -1105,6 +1109,7 @@
                 <tr>
                     <td><strong>${i}</strong></td>
                     <td>${formatDate(kistDate)}</td>
+                    <td>${formatINR(item.opening)}</td>
                     <td><strong>${formatINR(item.emi)}</strong></td>
                     <td style="color: #dc2626;">${formatINR(item.interest)}</td>
                     <td style="color: #16a34a; font-weight: 600;">${formatINR(item.principal)}</td>
