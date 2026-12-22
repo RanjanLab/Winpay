@@ -715,7 +715,7 @@
 
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
             const swCode = `
-                const CACHE_NAME = 'emi-calculator-pwa-v1';
+                const CACHE_NAME = 'emi-calculator-pwa-v2';
                 self.addEventListener('install', (event) => {
                     self.skipWaiting();
                     event.waitUntil(
@@ -723,7 +723,11 @@
                     );
                 });
                 self.addEventListener('activate', (event) => {
-                    event.waitUntil(self.clients.claim());
+                    event.waitUntil(
+                        caches.keys().then((keys) => Promise.all(
+                            keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+                        )).then(() => self.clients.claim())
+                    );
                 });
                 self.addEventListener('fetch', (event) => {
                     if (event.request.method !== 'GET') return;
@@ -926,11 +930,14 @@
             rawEMI = (principal * monthlyRate * factor) / (factor - 1);
         }
 
-        // Round-figure EMI (100 ke multiple mein upar round)
-        // Isse regular kist hamesha clean round-figure rahegi aur antim kist hamesha chhoti ya barabar aayegi
         let monthlyEMI = Math.ceil(rawEMI / 100) * 100;
         if (monthlyEMI < 100 && principal > 0) {
             monthlyEMI = Math.ceil(rawEMI);
+        }
+
+        let firstMonthInterest = Math.round(principal * monthlyRate);
+        if (monthlyEMI <= firstMonthInterest && principal > 0) {
+            monthlyEMI = Math.ceil((firstMonthInterest + (principal / N)) / 100) * 100;
         }
 
         let remainingLoan = principal;
@@ -940,7 +947,6 @@
         let finalEMI = monthlyEMI;
 
         for (let i = 1; i <= N; i++) {
-            // Reducing balance: Har mahine bache hue mool dhan par byaj
             let currentInterest = Math.round(remainingLoan * monthlyRate);
             let currentPrincipal = monthlyEMI - currentInterest;
             let currentEMI = monthlyEMI;
